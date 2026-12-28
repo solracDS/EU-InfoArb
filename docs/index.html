@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FR / IT Market News</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #2a2f3a;
+      --text: #e6e8ec;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    main { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.9rem;
+    }
+    .list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .item a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 1rem; }
+    .item a:hover { color: var(--accent); text-decoration: underline; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem; font-size: 0.75rem; }
+    .badge {
+      background: #232834;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.45rem;
+      color: var(--muted);
+    }
+    .summary { margin: 0.4rem 0 0; font-size: 0.88rem; color: var(--muted); }
+    .empty { text-align: center; color: var(--muted); padding: 2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>France &amp; Italy Market News</h1>
+      <div class="meta" id="status">Loading feed.json...</div>
+    </header>
+
+    <section class="filters" aria-label="News filters">
+      <label>
+        Country
+        <select id="country">
+          <option value="">All (FR + IT)</option>
+          <option value="FR">France (FR)</option>
+          <option value="IT">Italy (IT)</option>
+        </select>
+      </label>
+      <label>
+        Language
+        <select id="language">
+          <option value="">All</option>
+          <option value="en">English</option>
+          <option value="fr">French</option>
+          <option value="it">Italian</option>
+        </select>
+      </label>
+      <label>
+        Min Cap (USD $M)
+        <input id="minCap" type="number" min="0" step="10" placeholder="e.g. 50" />
+      </label>
+      <label>
+        Max Cap (USD $M)
+        <input id="maxCap" type="number" min="0" step="10" placeholder="e.g. 2000" />
+      </label>
+      <label>
+        Search
+        <input id="search" type="search" placeholder="Ticker, company, headline..." />
+      </label>
+    </section>
+
+    <section class="list" id="feed"></section>
+  </main>
+
+  <script>
+    let allItems = [];
+
+    const els = {
+      status: document.getElementById("status"),
+      feed: document.getElementById("feed"),
+      country: document.getElementById("country"),
+      language: document.getElementById("language"),
+      minCap: document.getElementById("minCap"),
+      maxCap: document.getElementById("maxCap"),
+      search: document.getElementById("search"),
+    };
+
+    function formatCap(usd) {
+      if (usd == null || Number.isNaN(usd)) return "Cap N/A";
+      if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
+      return `$${(usd / 1e6).toFixed(0)}M`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const country = els.country.value;
+      const language = els.language.value;
+      const minCap = els.minCap.value ? Number(els.minCap.value) * 1e6 : null;
+      const maxCap = els.maxCap.value ? Number(els.maxCap.value) * 1e6 : null;
+      const q = els.search.value.trim().toLowerCase();
+
+      const filtered = allItems.filter((item) => {
+        if (country && item.country !== country) return false;
+        if (language && item.language !== language) return false;
+        if (minCap !== null && (item.market_cap_usd ?? -1) < minCap) return false;
+        if (maxCap !== null && (item.market_cap_usd ?? Infinity) > maxCap) return false;
+        if (q) {
+          const hay = `${item.ticker} ${item.company_name} ${item.title} ${item.source}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        els.feed.innerHTML = `<div class="empty">No articles match the current filters.</div>`;
+        return;
+      }
+
+      els.feed.innerHTML = filtered.map((item) => {
+        const dt = new Date(item.published_at_utc).toLocaleString(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+        return `
+          <article class="item">
+            <div class="badges">
+              <span class="badge">${escapeHtml(item.country)} · ${escapeHtml(item.exchange)}</span>
+              <span class="badge">${escapeHtml(item.ticker)} · ${escapeHtml(item.company_name)}</span>
+              <span class="badge">${formatCap(item.market_cap_usd)}</span>
+              <span class="badge">${escapeHtml(item.language).toUpperCase()}</span>
+              <span class="badge">${escapeHtml(item.source)}</span>
+              <span class="badge">${escapeHtml(dt)}</span>
+            </div>
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>
+            ${item.summary ? `<p class="summary">${escapeHtml(item.summary)}</p>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function load() {
+      try {
+        const res = await fetch("./feed.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+        els.status.textContent = `${allItems.length} items · Updated ${new Date(data.generated_at_utc).toLocaleString()}`;
+        render();
+      } catch (err) {
+        els.status.textContent = "Failed to load feed.json";
+        els.feed.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    Object.values(els).forEach((el) => {
+      if (el.tagName === "INPUT" || el.tagName === "SELECT") {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

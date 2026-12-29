@@ -1,7 +1,31 @@
 {
-  "updated_at_utc": "2026-12-29T15:46:29+00:00",
-  "count": 125,
+  "generated_at_utc": "2026-12-29T16:03:13+00:00",
+  "count": 177,
   "items": [
+    {
+      "id": "c24465332d053501",
+      "country": "IT",
+      "language": "it",
+      "source": "Borsa Italiana",
+      "title": "INPS, CIV approva bilancio preventivo 2027: avanzo di 10,2 miliardi - Borsa Italiana",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPbWF0SHFpOGNlUUhRN2prTlBWZkR4Sk5jb3BZOEVaWmxwSWhCY0JGZTNQQzl3OEtobXBqTDBqUElCc09ENVBKMjZjcFE2TUFQalJDRE9XWHU0YWZweTNxcEFKV2Q4OGU5Tk9qaHpYOW1RNTFjUElNcWxQclpRTXU4d1JQQ2FPN2xUUGtEaFNMRDZQVXRnOGJNV1lPc2xadW5iNjB0MVp6OGM0OUlER3ZmdzYyZXZvM0NJblJzTWgyY3M3UXBpQ0h3RHcxVnRKQUxUbzZMMVNfVXFmem9HVFhrX29RSk8?oc=5",
+      "published_at_utc": "2026-12-29T15:49:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "e9ba50bf25a21542",
+      "country": "IT",
+      "language": "it",
+      "source": "Borsa Italiana",
+      "title": "Legge bilancio: Meloni, seria e responsabile, risorse su famiglie e imprese - Borsa Italiana",
+      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOVkFPU3UwaGVLa1o4aE9oUTUwU0wyb0J1RlUtei1ISGRPYURtNUVJSnhIbVVsZC1mamZ6OXYweFh5UTRCVmp6ZV80cW94bFJ3V2hwYTUwTzQ3T2NqRHVaZ0VVM0M3M0xxOURwSE8xZkNOWmo4REFxNF96RTZCcG5UdjZyV0toWjhxSEJOQWotWkJWS0E2SnJVQ1QwNkxqWDlDTHFRU2wwRlFCekcyWkdfUDNhcmgyOFBKRmJIdmNydkx2SndlTmszYUQ5OHNVclpKWF9zS0tmUzFxVXFTc3A2QnNZY1VnZC1KeGxIY1dSN2dzSkRmNnNqRjdKV1EzY2U3V1ZwVkYyVQ?oc=5",
+      "published_at_utc": "2026-12-29T15:39:15+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
     {
       "id": "7c5536929bd685f4",
       "country": "IT",
@@ -87,6 +111,18 @@
       "market_cap_usd": null
     },
     {
+      "id": "ac68f4947e7a65e0",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "Delixy Holdings Limited Reports Unaudited Financial Results for the First Six Months of Fiscal Year 2026 - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQOFFzdnlJeUFod2ZCMl96aVd1SzVubmxEZ3Z4QXpxZm1kaFo5MkdyUXhwZHBmWWxUQUZHRjVuNFdOWlhYSkVGbk5Oc3BXM1B1TjY0YzV0V2VXMmhEeVlDbHJXdmhjS1BIWm8xU0lWR0RrZVllMmh1Y2VhbHFIclJlVFdONmVqQUdMWGprLTBYejIwNlk4NlJrS2w3RGVlQ2hSYUk0UEVSRno3WDdwN2M4dy1Nb3hZRmEyX29PZ0RRV2xMWU44YXc2UWlWcWc2RG1WZXJWdkFrYnBWQ1Zld1VKRktIUXJ6Yi1GVEdyTmhoUWtyUQ?oc=5",
+      "published_at_utc": "2026-12-29T13:15:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "0f6c5564aa499abe",
       "country": "CA",
       "language": "en",
@@ -94,6 +130,30 @@
       "title": "DMG Blockchain Solutions Reports Fourth Quarter and Full Year 2026 Audited Results - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQejlnLUh6elhYYWNuTEF2dFQ3cktNMkRwTTNMV1RqQjlUX3NkM25hRVZJcmQ5Q0pEa0UyZ1EwZi1GSE1udkJtdjI5ZS1iWGRWVkh1SW1sUkItUHN3S2Mwb3F1dGpKbnRSVTJKMjJUbkRKU3JEejBEaklPUXRvT2JtLXo1enA4dkpvSV9veVBxQ295akxPMHY2c0hCeFFXejFVTS1ibndQbXJJWlNhUVdraWF6S2dSWG5tM0FzMEdraDFXU0JhUjRtcHBuRlJRREFkWllRb2l4M1JhTHR5YWdNakh6RGV2eWxYekE?oc=5",
       "published_at_utc": "2026-12-29T13:01:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "73d2b2adc996c823",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Bold Ventures Announces Over-Subscription and Upsizing of Non-Brokered Flow-Through Private Placement - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPRnNqcXVjWUJUNnhZODlzNGN3YnRnZUY3TnpIMjJVUFhUbE9hUnBNcVpMcmsyRmtzYXh0WV9SWGZ6MFlsOHQ0WU0xYi1ObUJJejVJNXFaeEgwejZlRGdpRGJ5N3Y5U2FUNXY2cTJ3SGt2NjRPYkdDRC1MekFRRlpPNXJOY0dMZm94bldDSFl4WWw4VXI0YkJKV2diTUhrRzZpYTFxM09kM0ZiWGF0RkhWNGNvaWc3TG0xVkNGX0hRU0lTbDI0RmVBU3pkVV9hNE82Vkt1NjY1THd1UQ?oc=5",
+      "published_at_utc": "2026-12-29T13:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "549ee37384b88a27",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Kirby Corporation Announces Date for 2026 Fourth Quarter Earnings Release and Earnings Webcast - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPTFdFZlBnRjFzb2kyMDVUV3dJOHd5SHYwdHY1M01ZQlFKYUo2YmtzVXlEZU1EYWFkakRoTm5mdzdzeW9RUFMtNU42Vno0Z09KQ010WmttdmliYVkyRGJqa2EyQnZzYkt4alBYeGlORG40V3dGT21xQ25hcVg1SS1rQVhGTnhWTzhMQ1J5RjZEVDdYa2syaTh1X0dEbV9Za29YdURxMFFsNkprSjc2M19OQnQ3Y09rZ2JiNHQ0MmVIeE5tbXhucjhDaUhXWHR0MVM1WUNmcXhkeEZ4Z2FtTGZwdmlSdXpuaHdNSkY4d3dQN1YtM1hpRnJ6S2Zn?oc=5",
+      "published_at_utc": "2026-12-29T13:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -243,6 +303,18 @@
       "market_cap_usd": null
     },
     {
+      "id": "6d130d1b4fecc1e5",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Globaltech Corporation Announces Uplisting to the Nasdaq Capital Market - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOcnZDSnBTMGNsNmVEUkZTSVFvalVzQURRR3Zyek91aGRGNHhxWC1maXc3Q0hVVEpjT25BTFFQOGdvZDU2SWo4WkcyeTNlM21oVFJJWDhhVGtVVHl0cU1tSVVvRGNQc05rbVQyU0JUNnBYSnhHMkRFakF4N24xQldDTHp1ekhiaDVhdjdNSG5majc1QWZHS1NCb0MyRUd2MHdwbHNBUE45ek54cVRxdlFHalJheTFFcGNybEw2RGYyNDZoMGZTLVNBSmUtYUZ3RDRBMzE4VjZlejFtRk0?oc=5",
+      "published_at_utc": "2026-12-29T12:05:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "e06ce3a9603e07a0",
       "country": "IT",
       "language": "it",
@@ -291,6 +363,18 @@
       "market_cap_usd": null
     },
     {
+      "id": "12173df81230ea18",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Honey Badger Silver Announces Upsize of Flow-Through Share Offering for up to $5 Million - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQcHlicnhwWjBUQzNGTzlCQjlEQnJad1FqdENRNWZnVkZDRGl3a1NTOTQ5NmdXOFRGVkFxcVFDdkxqS2h3WnJjUE9lSlptNjF4ZVgwLTRuOWs5eExQLWk1RFB5ZnMxZ0NXM1haMEhSTmhWb2FFN3ZiSGN0ZDlLd045dXRreDFTUDZzbFJVQWZ2UUt2N2JXN1RuU1ZDRjI1V2RJanJyVzFES28zMTNRV3NLSC0tSkNMeE5IV1ZXWDlwQ3NaYXJ6cUJZUllB?oc=5",
+      "published_at_utc": "2026-12-29T12:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "738925abfff382ea",
       "country": "IT",
       "language": "it",
@@ -309,6 +393,18 @@
       "source": "GlobeNewswire",
       "title": "Azimut Grants Stock Options - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQWk5YWXYtWXFaV3ZsNVlZSWpzZDlHMlZfWDdVLUNTWmJsWHhxU3pWMlJzMXdDUTdQbjd6MGtiZWNRYmJLVzhWeGRUWURsSG9aQndfZk9DWVQ1c25IVmRmNWY1bXpxc0N3VW5kN3JoS3NpcGs4UkUxMnZqcjluMnJUY2MwNXprdmRjcG5sN2NtZE5RRlo4aVNJODBNdHlwaDBY?oc=5",
+      "published_at_utc": "2026-12-29T11:30:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "7a3b0a01b1037e5d",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "NOV Announces Fourth Quarter and Full Year 2026 Earnings Conference Call - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQb0laVHlpazQ4SHIwZUFudkNDZ2VPRVpjLWtMRTNaSEtPdnhMbmJxNjdmSEw4OVZYT29DSlRFOGY4bVZadS15azlqakl3dnpic014Vko1S0VNZUJQbUNGMmhrNmRZTUpqNGlFNDFrZ3d4U1Ytb0dhbGE0QWZhWmE3U0w3TmY5Y3BsbFdxWXNRMUVHOEE0aU92YzFUYXVTMkV5LTRwSS1tZWJ5dHp2NE1TcWE4YzR2akVlUTZfb0F0dHNZa0JMVWxhaWRaN2ZhV0RPUlZkSjFaTkoyRmhJ?oc=5",
       "published_at_utc": "2026-12-29T11:30:00+00:00",
       "ticker": null,
       "company_name": null,
@@ -334,6 +430,30 @@
       "title": "Ddl bilancio: Pirondini (M5S), condono e mancette, sara' l'ultima di Meloni - Borsa Italiana",
       "url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQYnpBTGc4enJZNkMwdnpGVjk3QmdMU0JRd1BaS0pYZFlmY0JuNV82M19LRHluTnJpZWQyTG42U0ZVUDgxajdMVndiUlNjSXYwMjZOcVFxTXFSQmgxVUFGTmp6V25PQVkzN0FWbVNmVExwRkY5aVA1YmJXdnN5OWxLZ1dkRzR0VnlDX0dSM3FoVF9hWlFsUEwxR2FTNmgyWXFfMzRGR0JaNU5oVGRjUVIySDdGczYzZ25ReG1kVHJZU1UyUGZ2ejFjVHlBd21nNGlGb0RQNVBGaS1sOUFnN3V1cTR5a1FtMEZaX2ZfalZoMjRWbXVVVGNIanlKbkZtSGlKaUhMdA?oc=5",
       "published_at_utc": "2026-12-29T11:23:52+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "b1f3084bb5bf06b9",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Happy Belly Food Group's Heal Wellness QSR Announces Collaboration with BLOOM(R) to Create the Strawberry Kiwi Bowl - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQVkZ3eW41WHRSZnczQ3FmRG1VaGU3SEhob0lXM0NNZ2owbTBuNTltTFBkX0hsQlJoWU1TcjZDZmFXeVFOeFdTSWxaTk1qR0sycm1iYUpraDVqTEpnOTl5eU9DRURxQXZyZi05TlpNVWtodjJGME9zNzhKZU5OM0I0U0JZbUdrNEtuNUxBQTA4c1prR293SDBnUmZZTzljNFJEVGRKaklMaXQwTEluczFodUx6dkFJNDJ1bEN4eVdyVGFMYmhkSHU3Zmg4bUMwS1FNcEZIbVpaWU9fWHp2T0pKX0daRjZBWndjUlRiLQ?oc=5",
+      "published_at_utc": "2026-12-29T11:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "be501d80b30842fd",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "iHuman Inc. Announces Third Quarter 2026 Unaudited Financial Results - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxObGd4ejV5blpPVW5XOWNuWGtzTXJNUFZsODlkTHJjMVc2Qng4b1pYR19oQ1MyTWdkbkRqRUw0N1BzamNuQVlEMUNWdk8yT2tpZ2hRbHA2NkVabVpYWVZ2Uy1oRDhlajJoeVZ3X0k3VUZoM1ZZQ29hM1pPOHplNEstaEtlVnVQb2hjNUhIR1A1Zmt4bWwwV1p5cl96UmhRSEN1RU5CMHYyUmVqdmNQQWlfOWw1V25lbnpwWThrNDVCZEU?oc=5",
+      "published_at_utc": "2026-12-29T10:19:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -387,6 +507,30 @@
       "market_cap_usd": null
     },
     {
+      "id": "e211733e10e0c4d0",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "TAG Oil Reports Annual General and Special Meeting Voting Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNaFJTU0JsWmxUbmJIV0E5MjZnV2N1TkZ5ZkZHandJQV85WUV3NDJUN3NKRURId2JIMWFtaXBvUXl0akhXMko5YUxiLUtMR3ZKMUp0bmNWYlV1UmJnZ3pNVG1nc0xiNzJLMzNQUzBJMFIxZUplajhjQW9MX2VBR3pGY1BEVHVIc3BqNWE5cUhWb3RiQlJuX2lnZXBvcXJzLWhyWlpYNXZkMUc1NHJtdGc?oc=5",
+      "published_at_utc": "2026-12-28T22:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "ab29080ca0330c17",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Ibero Announces Shares to Be Reinstated for Trading - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQVDg4dGtzYXdnYVhTT1VoLXFGQnQ1OVlJd08tV3E5NVZsNGpmX1UtWEZpaWFJa3Y5NWlNVlFaSnFiejVVNFhQdENWUFlxNXFlbkxIYkN0MjZhWlZvZHhHR1VxNGg0UWRESzhYVWZmaXBfX0t3QW8xMjA1ZFJOTUtDY3RXSzNRSHZ6YUJmRXQtOHlsdXYtYk9vRW5Pbw?oc=5",
+      "published_at_utc": "2026-12-28T21:50:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "5cb8ee1c801fd997",
       "country": "CA",
       "language": "en",
@@ -394,6 +538,30 @@
       "title": "Xanadu to Participate in Rosenblatt’s Quantum Computing Series - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNVEJGZ0lrOTM5NU84U2p6dlFRODZESzRPdHFuV0h2SXZoenkxLWtnSmlNZ0J0MnVkcWdIT3VTcnJIMlpZeVRha3ZZeGFRS3Q4UGdhNmJXUmJ1OXFWbkppN0ptVFgtcmpObkhYS2JzbmtsMk9kTUkxdFhkc0I0MjFDV0hqVFgwMzNMc1F5M2RzQlp1aGJRcW1oQVY0NkVSYVN0b1JheWs0dXNlaXFpRWFaWWtQdXdfekpxM25ZNFMzQVR6YkRLR0c1YlJKelZmX0U?oc=5",
       "published_at_utc": "2026-12-28T21:15:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "380e9bfae715811f",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "CSX Corp. Announces Date for Fourth Quarter Earnings Release and Conference Call - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNbHhpV3NLMzhJSUJTZGNVQlduLVJFaTNZMjJvVGZYdkxoZjVUeUoyMGFNSmNuYmZVemlyeC0xU1FhTVVUQXgyblZsM0g0b1VwSlo5N0ZBV1FnNUJndEhibDA4VEtMQktfLU9sT0pBeE8wLUtBbThWalc0cDJUWG1qeFFEaHV0bnlkNGFINGc0SGpRM0h2MUw5TmRGQ01idGsxbFQxRGtvTko3S0ZlNXdDLWpaeGNEbTVTOXYyc1FaWmNwZTg5QWN6RlhWT0h1YmdPRXhXVjNSM0F3M3RzV1ItYlMwOElkUQ?oc=5",
+      "published_at_utc": "2026-12-28T21:02:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "e943480a02a2060b",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "SHAREHOLDER ALERT: Bronstein Gewirtz & Grossman, LLC Announces Class Action Against NVIDIA Corporation (NVDA) - Investors Who Suffered Losses Are Encouraged to Contact the Firm - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMitwJBVV95cUxQdXFwWEYwMlNFNFpPY1VpWFNWQ2FKdm9VN2dWbWtMR1h6OVZ4N21VenhhVk9LZnlHZTNIYWNJbFJzNThPOG9QTFFYejN0dUdnMmZBY0FNajZ5TUFpMF9KN0VZWXAzaGJIZThwSndqSi1SZ1R1SzJBRmhHeDNzZ1V5a25OV0RacmZKVTczMFlOYkhfSGNMY19hMVBfYWRWX1FJcTRrclpqTnlGUGxVSnRCcEM1ZnNSTlRFVmtqbXBfNW1yRjRRVmV0RmlLZGpVaUItbnhlM2tTdjMwNm0zZGxHdUMwNTJtX0JaRlFpbWxETzJKY0hhTk5oU3V1ZXp2VDZUVWVuYlRfMEY0SURocmliUXNnVUhBNEtqMzIyNnl5LW53SG1vbDhXdHVNNl8yUkhTVEcxQjdjbw?oc=5",
+      "published_at_utc": "2026-12-28T17:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -423,6 +591,54 @@
       "market_cap_usd": null
     },
     {
+      "id": "5d1d38d51d146766",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "Bitmine Immersion Technologies (BMNR) Announces ETH Holdings Reach 6.117 Million Tokens, and Total Crypto and Total Cash & Marketable Securities Holdings of $10.1 Billion - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMiwwJBVV95cUxOa19lUVdWS1AtUkk1b2U0dXFRVmlnZjlFZHBFcjhMaWRiN21LS2ZUR2RObW4ydzZDUm1UN21NTkpzVDN5N01NOVRFZEtKVUZOOF8yaFhUWnhmOGIxNEhxd2dQcURDMU1JeUdTbkpKdm5tZjBPb2FzeFdCakJfb3kwSDdmcVBpQmVuYVhPUGVKUmR6QTJsNjlMYzhuNDBHQ296d1NMZHd5ZThObVJ4UkxYU2RQSHV3WDdYTzVXajI5NVhOYlJpME5DTGljOG9RamFqeTVDekJfNUxMSEZaXzREZ3lJUGRvcm8wQ2xianVfOHNMejBnNEFWMDNMcXBiVkN0c0JEd1BnT3lTTEtMTVdDS3RNLThxNnl3QmF4VElBZTdWdGFnd2JMMnpES0NoNUJsSG9DUGN2NGJUR3otWjNwSkRzbw?oc=5",
+      "published_at_utc": "2026-12-28T13:30:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "0d73698403cd13fe",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Noble Plains Uranium Announces Signing of Arrangement Agreement with Eagle Nuclear Energy - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOUVV2SVhBX3hFRHl2eTA0eXlvVExGbnN0U2doamw1QWVzdzNaYVlVV3NFNzZPSkxoUGw4V2NrSXFRVjNNUEhUQ3RzbHNUV1BKdHVITjhKVHh6cVB6UkNQNGYwdFpHc2ViY0xCd0QyQUprUGtLNnhETG5qUmFza2pEMG1CUjRxM3NXTmhTQ0RYMzdGYkQ0Ql9xT1Y0T1VoMG1QV2NfY2ZGTlJCNlh5OWI4S0p0NDEwdlpoNWljNFNVOUlGOHdNRF95WExOazNSUQ?oc=5",
+      "published_at_utc": "2026-12-28T12:30:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "1f0a0d43ff8daedc",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "North America Home Finance Announces Appointment of Director - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOU1BrQ2tGM2g4S3MxaXRPY2lleFo1bkl4S3B6YlhWZDNaWmZ1MWhsS09ZZGVtcU9wdnE2UXJLZlhVQ1dtRFVKTmFnVVhOWTBYZ3doZGcwOWZvS1ZIQ2VTenE0STNqSFlGT3RvOVJVbmJ0V0hfb3paMkxqNjd6aTV6bVJXM2NMMWl1ZUUtcTJ6Rm45S3pYdHN0dm5ieXFWRENPcHhCREFYOA?oc=5",
+      "published_at_utc": "2026-12-28T12:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "30e82989cdc9ae63",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "YieldMax® ETFs Announces Distributions on MSST, NVIT, and TEST - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQWW5jV28yVGVBOUhMOEExZGNGTzg2RHRwaERyLVdialZUUENUS0V1V2gybXI1cVhNWXhCekxHR3hkUnlGajZIZVBDYXltUVotQmZRUjZEMWU0WXRicEFqMmlmVG9ST28yMWZNamVBZC05ZHJ0R25BZHNmYnh3TmlpSkFBU1JuSG9STEFGYlNTRzR6b0hQYmlHaF90ZVVnam83Vlc1dmtfMHFkWXM0WFNxcTMtNkpIXzBYMHllbHR2OGplUXg4eXlfSkFvQQ?oc=5",
+      "published_at_utc": "2026-12-28T11:55:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "07c1078c13b902c5",
       "country": "CA",
       "language": "en",
@@ -435,6 +651,30 @@
       "market_cap_usd": null
     },
     {
+      "id": "e3adca3db80b7be3",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Nayax Announces Preliminary Results of Notes Offering in Israel to Qualified Investors - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNTHJUaHo3YnU0TzNBbmlpNVhlQWlWRFZZTFRldlVKN1pPaHFBWmtMNWZsNWRjQnBpSlAxYk1RS09paEpVRVBGaWR4WTZaekQtdTcxLW96UTVpWEIyXzktVGU5Y0V3TFEyelhtYTNTeFJlOHFnd1V0b1EwV243eEVwVmptdWdQazNuazJvcE5uOUJ6bVh2dUFsYzAwb2FkZE9vaW9nd1A1amgzX1ZUaU9vY2pmN2w0R0w4RXg0cU82b3JaM3Q3NnVBVkRoVHNnXzMtRWgzX1BiUFJGWXZhYk02UERQWE1SZ3I3dVpxV0Fydw?oc=5",
+      "published_at_utc": "2026-12-24T20:53:19+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "881c6467140adb4c",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Santacruz Silver Announces 15-Year Renewal of Net Profit Interest Agreement with COMIBOL for Its Bolivian Operations - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPemV4cFhjeDhwaWN0UVF1cjRRVW5oRVc5RlBnUmoyYnJINmpUcFZrY2hfYmxycVhnbzJhOVc3cl80Y0pwUVlTbTRnSHBwbUZZYkRCREJidUpfeFFHb2ZuUDZtVzF5ZzIxaXI2UENIUEFmcmlYdjcwRW5DUzVpODBXTnZXTVZ1a3pvRHVKc0ZkVVVQVVc0NlRUQzY1cGFVa1FjeFE3bm8waGxuaEFGd2dQa0JDWTVuMkk0WEx2LTIyMC0tSk5ZdGJxZ1kyNkxoN0dOV2NuRjBwWF9ZRXNPMXRhLWJoTWdJSmpYVGh0Q1VEVTY?oc=5",
+      "published_at_utc": "2026-12-24T18:15:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "d62ed2aeb64ebca8",
       "country": "CA",
       "language": "en",
@@ -442,6 +682,42 @@
       "title": "Beyond Oil Announces Completion of C$12.73 Million First - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMirAJBVV95cUxPdVpiMWRuRVVpVzF4ZzVFb0VJX2tZRW5ER0JBbkdXUF80Nm9vb2dIeG9zUHptMkFzUkxod3FFMU5iVXYzbC1ZajIyaGEyTXg0bFNySG44eWQ4NllyZzkxWVNHV0I0TEpPQjdqY1ZqVFQ3d1ZlQmhITFBkY0dsaWphNGsyalZiR0VjZERpYzVaeFZsb2kteEY0QzdzdnZOQlhlRXdoWnNWckhpUkNpV3N0ZmVqd3ota2pVZURYQVJkVzBYN05WVWxrV1BRNFNseUdYOW5NYVJETm1qZFg2N3ZCTmNndjRWRlVFVndORzR4TGMwTVozc0lNT2p2bDZhWHE5RWIwLWVFN0lUZXdSWlZJTmZ1STBBblFfd3E2b21ISEVDcVo1a1N2SlJ1WTg?oc=5",
       "published_at_utc": "2026-12-24T13:02:51+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "b394bef8128e3eac",
+      "country": "US",
+      "language": "en",
+      "source": "Business Wire",
+      "title": "Traeger Announces Agreement to Sell the MEATER Business to Typhur - Business Wire",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPeTB5WnF5b09WLWdaSDdIRVl4b0h5blcyNld0ZXgza0lKV3ZKY0JQSng2cTVrcFlZRG5CZzJJMnZBZ01ST2VDSXdhd2xrdVE0bmpodWFDdm5qNHFjMlkwTEgzbHhpRGh6Q2JRa1gwXzB6S3hTS2tmbFNDYUticlZjbEU3eWtfZFFTTjZLMUxOc0pMOTdreTFmWXpiY0JUWDZkWFRGVEtXTVcxUGlpSkplcEFFUF9fc0RvUW1WS3JnNA?oc=5",
+      "published_at_utc": "2026-12-24T11:55:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "e5f038c55b2ed88b",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "BetterLife Pharma Announces Stock Option Grant - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQV0xycEtyR2EwVXdPQWEzOUhqVzVNTXM3M2tCSnpQZGRLeEFQSlhOUXhiSkxTcU1lMzM1cUxZa01SSDdJZk1JcTJzYVN6c2ZGOXFYOUpvR2FJNGp5OVZZdmM0T09oRkNvaTZnZWo3dmc2VVlpYlpZXzNRbUViQlhwYWhSOUpYVGRZeThYUi15bUQ4d3hr?oc=5",
+      "published_at_utc": "2026-12-24T00:07:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "5944cd19e2dc8b1c",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Scottie Resources Announces Restatement of Prior Period Comparative Figures - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNOU5MZzM1NHY1dVQ0Q1pXZU1wOFlTR1QxTjVXclczbnA5TTlLVUNjWlVLVWduTngwNlBfUXR3NWtuaFI4elNnZl9YZy1HZTJZWjZ1ZXFRZjRkeUR0UmhSei11S0xQeEdRbmVIektTbU8yRm5jOWVPeExLMUs0YllQc0xFOU9HQjFjdDNQaFlIWlAxSFhqaXlsNFRCanZ3eGlSUURsZV85dU5JbU1aaVZxRnlvMjlrVXM5VDNF?oc=5",
+      "published_at_utc": "2026-12-23T23:02:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -495,6 +771,30 @@
       "market_cap_usd": null
     },
     {
+      "id": "e8fb7c1dc24f56ac",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "10 Press Releases That Stood Out in 2026 - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQeTZfUHZFVThtT2N5ek9QZ3Y4RDV2SDROZ0I4ZzE3WU94ZGF5elNYOENMaDJFUmFRTTdGa3VUM2RtM2c0RkpDOUwySUdzTWcxdlZhTm5fV3pLR2JjWW04RHRZRy1TTHA1Y3l4VFNnSmU3ZUVIQkxFU1dMOVhqUmk0bw?oc=5",
+      "published_at_utc": "2026-12-22T23:20:25+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "b90a29a01f34b9da",
+      "country": "CA",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Canoe Financial announces an estimated special non-cash distribution for Canoe EIT Income Fund - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQNS1jZE9NbUIzOVpXd3ZrWnptNzFKd0NQb29YQS0yc0R2Ti1GcGVBd0t0ZUN6bndJdmFvZ2FmdnBiRDBXbVlBYlBDRVlrR1VwN1h1b3BYck1wMTdDMm1kZGgtTm5yNDlkZnVwQVJlZlhiYXBFaDZUejROQzJreVlWUTRISTNMdk90MnRNNXh1WmxXX3pIOXYxWHY2NTdIYkl5TG5ldENHYXY2NDZjd3B5LTNyRUE5N01iazByR1RSeW1yamtKSkZKc2lSWVkydjhVa2JMcEkzQk85dWljZzlRTDl0dUZFVmh0cEtLV0F1SXZHWFZ6TnRtN3l3?oc=5",
+      "published_at_utc": "2026-12-22T22:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "1e29743540060d02",
       "country": "CA",
       "language": "en",
@@ -502,6 +802,66 @@
       "title": "Abcourt Closes First Tranche of Non-Brokered Private Placement for Gross Proceeds of $3M - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNOERGMWhNWG9yaFV5MVAzbkdXU1diVkFOU3k2MUsyTmtNQUNmN21NaUc1R015R3RlSU1ZbGc3cTFKaG1oUkdSQWYxMlNuamZpMTRjc21KazhOdER4bGJEM0Y3UEZ5RXZXMnFxODYtUGVTRXZ1cFh6RlFVNHhoNkFEMnRLUFBCV1VOaFI2Y0c5enZpX19EanVNbVdlWXBiT3ZQYnVocG5kVjZKYzVaa0xhb2ExZEJHVk95RFU4LTNGY0x6aFQwQjlSTnFSRkw2cmFIWklDeHZxSGo1QXRKUlFyZGMzTmZ2YTBFZXFzaG5RRks?oc=5",
       "published_at_utc": "2026-12-22T21:30:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "d4f37abcc54d2df5",
+      "country": "US",
+      "language": "en",
+      "source": "Business Wire",
+      "title": "SLB Announces Date for Fourth-Quarter and Full-Year 2026 Results Conference Call - Business Wire",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOQ25WQkpFTEk2SFRNWDN2VXREb2UxdlRNZnRXQ20xbFZRLVVwNTdvYno3eXU2V0pQTkdlOWpjby16OTFGUEtTTjRvVnV3T3Jtd19kYkE4VGFRN0d4TkdJRGRudnQ5cktqc0V4Z08yNjFEVlZmZUplN3hpdWQtbXQwWUtLWW1qVVZpWWJWUHdFd1RRbFV6QmtIOG9JLTNvT1h6WUJCb3IzQTdSNWxjYTZRbERMa2JxQ3dBckd0dTJyM0pZaDZzVVdSMWZhSUI5OFFBYkhF?oc=5",
+      "published_at_utc": "2026-12-22T18:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "c6ec6a4a10c203b1",
+      "country": "US",
+      "language": "en",
+      "source": "Business Wire",
+      "title": "Ennis, Inc. Reports Results for the Quarter Ended November 30, 2026 and Declares Quarterly Dividend - Business Wire",
+      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPTHM4bnJKSTIxcGQxeG95MDZRYlZNZTUxNGdZeFUyTzhCVWFfSlVHMGpoal9QTjYweVptZEpqdlBzN2c2ZlJwaVJ6U29Ga2RFS0N0UHM5eGZXZHI3S3c5NU9zNS02WTRtYWtXX1JGSmJXamNhZy1sbGJKT3ZjcVdxWUZRTFJLYTVBcnp5Vk5pRGQ1XzZGVWwzeUpzOG1lX20wdHFJOFhranA2cmxzYnhyRXRYQkdmZ1pmUmotRnFwVUdqRGFFTkgtNVV4YVY2YkxSbjRwRzBIdVowSkFwQTZTeTA4TmFjZjVFWlE?oc=5",
+      "published_at_utc": "2026-12-21T11:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "52a673e5574853f6",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "SHAREHOLDER ALERT: Bronstein Gewirtz & Grossman, LLC Announces Class Action Against FMC Corporation (FMC) - Investors Who Suffered Losses Are Encouraged to Contact the Firm - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMisgJBVV95cUxQM2pCbUsyd1NFUGxwREVFZkRfV3lxTmI4dHVQc2pKRlBWNk9oTUJITVhYUjlOcXkwNjY3d3Y1RGIxVktVMHdzRzlDTUdqdDU4b0NINVR4OW83MmszR0tpbGV1bmhjbGNINmNyZS01Z0h0UzZjTWlERFBtSW9yVUxSdlpVLVppWGI5c3lFdG1sbEI2eXpVRFo2d21UZXlNZTNqN0lCeGdqTXdEdVNvUGVqSmxIeGJZVHYzZTVFSkszcnZ2alcwRkxYTHNTMU03VHVQZGp2Z0RuTU5JVUNUeHVPSXY0YXRsNlZnT1ZlVHZnZ20tTkdxRzJRUXdLUHJtdU5fMXJ0cU9YWERDSzJEYkVVd3pFSU1zYlMzZWRxZEFIbktJT2RoeUpYUlk1SS0zVGVCb2c?oc=5",
+      "published_at_utc": "2026-12-20T17:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "1eb934ff91963f5b",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Gossan Resources Announces Closing of Flow-Through Private Placement - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNamlUaFZHTjRpdHNKVmtvLS01R2xZU3hFM0FxRnNXNlB1Nk1SUkMwR0VVNmZsLU1XRnFZMk4xS0V2M3VRaERGemc1NVhjU1J0bmk5ZFp6T2IyZkRfWkNhZTJOMGcycE1rajlmZjRHaEIxM3diWUViYXV6cWdMSEhmWVpkZXZkQVdidFczdmZiaDZDSzNVNW9RckVyMWh4YXRCRDZLSk1hOWZsRWxYNEtwaQ?oc=5",
+      "published_at_utc": "2026-12-15T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "412f7b4c97e9cea3",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "KBW Announces Index Rebalancing for Fourth-Quarter 2026 - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPSUJ3eGNvSjBkMi1jY09RNG5FMDduMmdyT00wRGpjeUZRc3pJcmhkUG1RS2N0RjF0QTVldklEWExSRWpFVUVwVDBXTi14TVFGWk82WEVVOGtYUG42WFlOeVFoOXFvcXMwbFVnZGRzeXBBVnl0em1CdFM0c1FFSEg2UEZYRU9BallSMFpDY05vblA3WF9RSzJ3Uzc1UmR1UG95TnoycEg2VlhaR2h3NGR4VW5rTUt6VjlyU01DTlFoXzFMR0xTRmc?oc=5",
+      "published_at_utc": "2026-12-11T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -543,6 +903,66 @@
       "market_cap_usd": null
     },
     {
+      "id": "b365451b716b1db3",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "Broadcom Inc. Announces Fourth Quarter and Fiscal Year 2026 Financial Results and Quarterly Dividend - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxON3F2SFI1ejAwSU8zMS1RWExHNkloNGVJQkFiLU8zLTAwOUtnWVpvQmE0M3RTSkNjbnFEczQ0b3U4MFNuT244MHBTbGtMRTRQVGRmdDVMbGZvSzY4SUhmdGlwbGpLUS1FWHk2S1N3YkZkQjJMNEl6RjUyaGFmSWlqb3VXbzMyUTRNdDgzRllFajFnVG00cUtoU19NenlKUThDdlNiV2tmSXpuNEdmNUJLeXpuNURXd3dEMkI1VmdFVE9aZ1Q3MzZUb2xkLVlRRklGdmtjRlFlQTRIVW4wUW52b29UdThPV1ZNSy1j?oc=5",
+      "published_at_utc": "2026-12-09T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "92c4935aea3e060d",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Daktronics, Inc. Announces Fiscal 2027 Second Quarter Results - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQM3dKVFJQQjc0MG9NemxsdXEwX2VDemN5N0ZOZkVhRGV2Wkx0TDJnN2tMdFNrOThqajdRbkdBbkdaLTlPR1oxM0gyWkp0QzdIb2dIS2tBeGJ5X2xacUhTOElMVEdHdnJxSGZJNEJ5NVV4M09aYTVTeWFxc0FRRVVjQjRQZEtBQzFseWhHc29HN0Y4QkU2akpxUGNwRFY2My1sdW56cFJreE1PNmJlTy05UkRvejFLNlBXT1JyVlYzX3JBOHdEaXptLXp6Q0t0Nlc3?oc=5",
+      "published_at_utc": "2026-12-09T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "e5137e4b5cef91b5",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "The North West Company Inc. Announces Third Quarter Earnings and a Quarterly Dividend - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNODZsM2tLY3pPQ2MwYTlWVUdOWUZSamFLR1hxdUNLR1pXSXplb0NzalJYT1cxWWs5OHRKRUpjM2VveVlkVnZoWFhpSjFoQ0JsTHl3dXI5N2RDdEFaXy02QWt5YVkxZmdZODkzNWZCQWhqanctTF83TEhjVVdLa2w4SUkyTHJmMExoX1ZiOTNoVHRPUGFCam12aWxMcFVhaktuV2JySjFMWFd1eHkzZFlIc05sRUZiSWZEdzlCcWkwZ0xZMW14WmM3QzY3bXRCYzMwdXNEVTlMa0RFdlVDeld6dERNelFfekNOdWMxNw?oc=5",
+      "published_at_utc": "2026-12-08T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "1e8d5ae707562b67",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "Petco Reports Third Quarter 2026 Results - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPY0Jxa2lTSjBjYi04ajhEWjVHOTJvNGFYd1ltc0Z1c1pfMktING9KTWk3ZFhFaDlwSXl4VnY3aVZyb0pqc3MwWnl0UmRWNzhnYmZ2UmU1UklSdEVhaFQ0VzZaRlB3Y1NKY1RyclpJVVlQc1Y3dk1QN0wwaVhxU0t4b1JZNmp1bU5MRWJhWWVLTXhEUmk1R01mUENhVko?oc=5",
+      "published_at_utc": "2026-12-08T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "fee69262173b55d7",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Gossan Resources Announces Flow-Through Private Placement - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNRUg2VnhpRFZUaFRxQmgxdlBldUs2b3BJTG80QVZEZDVBZFJmT0U1MkU5aTA5OU1DZTJqeXpIaFB3ZHczME5PckxjZl94MTJfSWxrUXJHM1hLWFUtMjVYRUg3YnN6azNtVEx0OGhFNklaODNiZGVadV8wM2ZwYjBnV0xQRUJxYUNsdGdnV1JCeFp6UDhWbWNIMm5XYmc3aG9LTmc?oc=5",
+      "published_at_utc": "2026-12-04T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "f6bb428e7df46508",
       "country": "IT",
       "language": "it",
@@ -561,6 +981,30 @@
       "source": "eMarket STORAGE",
       "title": "Informazione Regolamentata n. 0240-33-2026 - eMarket STORAGE",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNM1hyQTZ1dDFkak1UMThrZGdoc2pxaHBhcXBESnAtaUJ1ZGo4VlR2cUdIOEhGUEFzTlVNeTh2WmEtVjdjSENfdTd6N0lTNjdhSTc5YU5MUEFTaW9LNW1PNDMyZVhOUFNWRnROSjBfTEstYlZITHo3RlZpc1FtZy1NendHRm55R01JMHh5WGVHQ3VLZw?oc=5",
+      "published_at_utc": "2026-12-03T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "b3ed801ec4cbadeb",
+      "country": "US",
+      "language": "en",
+      "source": "Business Wire",
+      "title": "Dollar General Corporation Reports Third Quarter 2026 Results - Business Wire",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQQUZMRUhyVUpURm83REt0UEI1c0pZUXVPSldIcFZhcWRHVERFWGY0UXRfblpvcTdTNDZOQVVPd1dTSnJLWVFuQlRMSGZqbjRqNVo0Q0xvT1ZFNXBlVFJKLXFGM3BKSDJidU9zcHd1aUd4aWdFQjdaa2NoMTBnWm93Q0hnY3hEZkF4cWJqS3Q5Q2FpdG9JbEpoNk80ZWlQeUx6MlRrQnJwbV8tNlBJaXNBcVl2LXVMbzQzZWc?oc=5",
+      "published_at_utc": "2026-12-03T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "30a2e5be683f325e",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "Kroger Reports Third Quarter 2026 Results and Updates Guidance for 2026 - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPZ0NuWFp0SUZUY0JubEsyUGZHcm1LQmYyakg5RmZSWGhpSkllbWFFT0luV1FPdTJRWkpnbHZJQlpWdVlpaURvM1F4WVZhaWJuLWJLczN6RmhwcXNPT3k2LVNNU19VWnV1bkdzRnQ0eEJuQjFzLTZHZW1lSEppV0pGVnhlWC1vUzRueTdsdXY2TWdEUDc5ZDVVWlhoOFBfRW5aTHlKUXV4TXJPNXlCbk5VV3VVSTNiQTJHRmNhUVp5Qmt2QkJyM3c?oc=5",
       "published_at_utc": "2026-12-03T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
@@ -591,6 +1035,54 @@
       "market_cap_usd": null
     },
     {
+      "id": "b669a50848ae4d47",
+      "country": "US",
+      "language": "en",
+      "source": "PR Newswire",
+      "title": "CRACKER BARREL REPORTS FIRST QUARTER FISCAL 2027 RESULTS AND INCREASES FISCAL 2027 OUTLOOK - PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxORXdZX0hLeXRTS09SUmgxNi1GOHhxMG9vQkFCTDFBQVlsTTloX0lkaWJ3dzZjUWk5bHU5N0tRVkMzZldta3VZU0w1RFhQc3hyUmFQWTZLRENmcktJYjlkOEVSUHZzWlN2NUo1NTFWU0hTZWc5MXBpSkgxcklWbGFVT09wV0ppcVo1dEhFZEFKMVlZdkYtUGFIRWNETlZ3dWhHS1VtX2ZqVFUydHFwMC1VWmxqSFVuZmlZR3prVnZ3U3VQSUZ1RFdXUFdJaHBjeWdPVEYzaHl1QkdxdTY5V1lz?oc=5",
+      "published_at_utc": "2026-12-02T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "c670c087359a74d4",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Exco Technologies Limited Announces Results For Fourth Quarter And Year Ended September 30, 2026 - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTXBkSVUxUjlrd2M3MWFaTUhEdHIwX0ZrQ19yUjlHU1oyNXljQkh0N2w1dW51S0dGTVJJeG1PSXJsM0NyNE1DalFSdExERmVTb2w1UzlFbmdlekxaWlYzV2lkSC1mTU52MlV0dUpaMkJqU2JIX0V0YnBLY1p1Znlhem1xM2NDN0RHZkl5WTdiSTNFcDNvNFJTc0QzUjNoaDAwbUNPU19QUU5uRXM3SE53RURkMGxjZ3J2YjlYdklpZ2VhQk1RMkxCQ0hoMWNKTUhfdzVCM19WNy1sN0V4NDl3dlB4TThFYTBZbTF3QlVXTmtUYWJVTExVa19Udw?oc=5",
+      "published_at_utc": "2026-12-02T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "5b8f71d67ab954ef",
+      "country": "US",
+      "language": "en",
+      "source": "GlobeNewswire",
+      "title": "Calian Reports Results for the Fourth Quarter and Full Year 2026 - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQRzZsbEJOazIzWW03TzZudUdCQlpCUlpKYVRjdEkzZ3N5RV82TklIbGluQmpFc2lOMERhdVhSOEF3NldjVXhjSW5tSUlocGhqc3k5Z0tOQUFBTjVGekoyaDBMVVQ1a05zeUFsRDlwcC01Ykxaay1EVGtsU2wyZU1XLUkzNmtmeDkzeGQ5RDN4VkNtSnRZYmNlaTBhME9BOWxLMVNTOVpOSFl6YzROOHAybld1Um5zVUtLc1c3dTkwUU9EeEhPcEl5Ukl2NHpCMzU3cXc?oc=5",
+      "published_at_utc": "2026-11-30T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "364061e3ceb265d1",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "BeWhere Holdings Inc. Reports Third Quarter 2026 Fiscal Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPRzNudFpjSXdQZHY5QVY4QzFSVEpPOUdKRFdld1VwZGVpQlZsZGoyX0EzMHVNNkpoY0hhS3JXRlFvbTZ5aTVKZjNPNmU1N293MVNjalV3VDdqaXZKaUxWSHp4SDh2UnRYUktrUnJpeTFKZnJmVlIzZjRpdGNMOVFXZzJhR1ZZLWladUZMYVQ5MTFuaFJGbkZsSXlUeUdlUDU3UG1mMkhTdXNoekE?oc=5",
+      "published_at_utc": "2026-11-25T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "af81ccb74ae4b537",
       "country": "FR",
       "language": "fr",
@@ -598,6 +1090,30 @@
       "title": "Solutions30 achève sa transformation et ouvre un nouveau - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMitgJBVV95cUxQV1BkTDNhMVdFRU1HRzJ2b05tSVE5blNlYlJyQWxpSnJtTTZCMDZrNExzMXhBLXU0SEFSUGRMUmxGOVdoei1zSUR4R3hNSGFfOXhzWEZCUi1ma0Fuc2EzSHN4NUNpOTRCcnZDVXhuRThLU0dtT2ZtMGR0cXdhMU5CajRNNk5TcEZaT2Q4Xy0wcVd1SEFDamFab1NkMnlQOFU5Ul82SzBncWE0OV9LS1hWM2VpdE5GV3Z6Qlo4Z21SQTl0bWtOX2Fyby1Nam84ajNvWlZzMzlCMy1Oemkxc3N5a0hKMlhuRmdSRmE0X0twY29YdVR4YzZ5anc5UXFYU2JQQW9JV1BxTXUtUExTNEpETFBubi05YW11ckpUci1yc3hIY3JmQ2NBZDB0WTVpLWJTbG15M3Nn?oc=5",
       "published_at_utc": "2026-11-24T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "46f5647a13fbe9d4",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Aurora Spine Corporation Announces Third Quarter FY26 Financial Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxORmdOelRjaVVQREM1WHNJa3VNMTZYNFhydzdfMXBKdS1nQVNsNk95QW9zdHBuTm8xc1BlbWh2YVBiU2NyaTlVVUlfMHd4TkV3eE1HMmRjajN0d3lOb2lvd0VSdy1YMkx1QnZMWDB5R3NQeENHWUZKV2lDbGc1VnZxRDhiOUZGR0NrWF9lZ1JzREIwUG9fRXhXZWlENlhucGU5c1VSR0NRU3JVMmplSXVqNWRzOVNVQQ?oc=5",
+      "published_at_utc": "2026-11-24T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "e62085e8fd77f46e",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Cinaport Acquisition Corp. III Announces Proposed Qualifying Transaction with Greenflame Petrosierra Corp - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQUXM2NVJwTkZLQl82dUxuY3FtLTFIZF9RM0dLeVNfTXBnaUdLd0x3cngybXRMUU1VRXpOengweHZRT2lDbWhzZjZ1RlFsd2ROc3Bvc0J3aDUwTnlQTHBudzVyV3FhQms4MXVkOW5DYXlGRVhoZV9Kdy1FTXIzSGxJeldBU01tZlNLNzlnVmwyaWNpdExib0hTRTBlaG02TjFpY3Vtb3A1emJqSVEtcVpZeHBHd2V2TEpWUHpQcGczS0NFTUh5Z2NJM1FYOVk1YWowQ3RzUjM2MHBmaTBxNDQ4R0Z5QQ?oc=5",
+      "published_at_utc": "2026-11-23T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -622,6 +1138,18 @@
       "title": "Informazione Regolamentata n. 0205-48-2026 - eMarket STORAGE",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPelo1T1o0a0ZjWkVTenRjQkRJVS13WjNQMDVpS1hXZ2d3RDk1ZjVoNUhTUmNDR19WVVpGSFdOOXBNOGNJclVpejUtS2JoSmwwWTFFVVlZc1JpV1lWVnNGbzk3SnRXYzVhMDY1RTBSWkZFMV9CSUxjY3h3czNoQ3NtQ19mcExPbklQeV9Qb01GajFlQQ?oc=5",
       "published_at_utc": "2026-11-19T19:24:11+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "452fb94c2cdfad46",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Titan Logix Corp. Reports Fiscal 2026 Financial Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQeWR1LWZNdndHM2M1akkyc3FIS2M2QVhvUkU2dkwtbXVFZDFvYWhtTEU5MllrRkpqYW1zRzV4OHVpbjFvcmxZaXphNU9aNG9mZUFDWUVrMlo2UjZzVWY1VXM0UjYyaUhEN29mZVpnNlBqVm9fYjhLOFdobGxadldBdGNSamNkaTRiUWhMdDVfUDNGTVpqQjcwQkFuRU5majJy?oc=5",
+      "published_at_utc": "2026-11-18T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -675,6 +1203,18 @@
       "market_cap_usd": null
     },
     {
+      "id": "36a83948c846df17",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Cascadero Copper Announces Shareholder Approval for Sale of Cascadero Minerals, Amendment to Articles and Other Meeting Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxPbzRuWGQxVjFNN0xjRW03TXRhb2VSYmdBR1lZZHJDT3dfeGxwQXpIRllwNmNjWnpfNnRQdjQzZGphWFFsQkVfVGpkTlVMU1l1eU5zd3VnODRncUsyZ0JVTmhONU9hTEV0LXBpNTZCWUZ0dC1mY0NMVUZVYUh5YzFBS0NiajNZUjYteWJxZGQ4aTJ2RTBRS2RtTFA5Vk9md0hmeXcyWWRlaWpzYmYwR0o1T0lRdzJrTldrOEpQUmpsU1FiVkpQUDdQSm1majNmWkItRTFYSWxfd0JzZGlicE9XY3NWaHJtLUpmT1BtXzMxTDMwOTVwY1ByWlBLOFN3eEk?oc=5",
+      "published_at_utc": "2026-11-11T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
       "id": "7ba2d2a4a5d0f460",
       "country": "FR",
       "language": "fr",
@@ -682,6 +1222,18 @@
       "title": "TME Pharma fournit davantage de détails sur l'accord de - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMiqwJBVV95cUxOakR0eGhNcVFaNU9GX1ZJelFESjRZV3BEcXZrNDNOeVViUkJVNmVXWFA2aVVzaEYycURTek1COGd5c1hjSlJfU0llaGp2MXlKOHp0TzlUVzZKUUl4ZDJrS2dIdDU5dG1KMzhsVE9fTXg3c1JQS0JYTzUtM1NLSHR6UU5GeV82ZFBwOGdyR25xci1MYjZGdnAwZjExbWNTOUZKdEZ3dXpNNmNBRWxheHdkbVBUaGdEYndhMS1BdV9pUlpGMWF5blhQaUJYdkJwTUZMT1VmX2MwQjZsY2lZNG9iT09TVjNSbFRJeW5nYW0tVlJsUVozcVA1MDNQcTdSd3ozSzhHX2Nfdm5FLUNwQVJyYWZUcGFpcWRVcjZWMEltMUtfeUUzRmVzQmNObw?oc=5",
       "published_at_utc": "2026-11-10T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "aea0bc87a017e18f",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "PetroTal Announces Q3 2026 Financial and Operating Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPNEM0VWl1c2hXX1U5V29QM2s3UURDRjFkT3Uta1VMRUp1MWVpT04tWkx4ajJQa1VvNDAtaG9Hby13LU8xMWViV1hBOVpBbzdwRWRaeExUWmhlYzRESk5ZSjlLdG5nN3ltNUdpMkNsWk8wWXRrUmhEeFZfbjFFRkZYUHF1TXpENXlkQWtGbjBSejdIeE5hT1EyTUdST1lBTTVZcDJ4Rw?oc=5",
+      "published_at_utc": "2026-11-09T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -706,6 +1258,54 @@
       "title": "– The Board of Directors of d’Amico International Shipping SA, The shareholders meeting has been convened to approve the rep - eMarket STORAGE",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxObzNQbllOODlZVk9yVzJYMDZWWUdLOUZCZWFmZzNOMWhFa0M5SUdFaUh2X3ZiUi1Wam1mSHdLWFF1LUZtS3JfQno4dGJrSmJXcGdqMmtPZXZxSG1MdFVlMjI1dkNIbnVmSTM1MWtFcnhXRFNpRGoyYlEwOHlUUmNwYlJfUzFFcjU3Q19UMGtzLWp6dw?oc=5",
       "published_at_utc": "2026-11-05T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "a2462aa21fdb410b",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Thor Explorations Announces Third Quarter 2026 Financial and Operating Results, for the Three Months Ending September 30, 2026 - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQeVBFZERuOENQc3FtXzJRZ05tdlI5ZGNjUkV5WXIzVkpjM3NNYjhiczExNzdlRzYxNHVwVFR1dG5yMGpkUWRvczRvMVpGeTQtb1dZcmkweG55Mm5SSXVwWVJVcXB6dXowX1BKMjVWLWNWTnA4bHpjRTlEMFpLVjVrUDlRUVI4QUV1YWsya2tvLTB2WEJMWkV1MlM3UDVMNTdpMUVicnl0ZHZoVkF6UVlLVUVsbEVEelFDcnFBdDFKTnBGZkRxdTM3QTZaX1JDWUwwaWNSSXRzWWVGU2dSLVFFejV1UGlNam5iejRmOUVfT3hyOWNiRzRSUEVUMHE?oc=5",
+      "published_at_utc": "2026-11-05T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "dae595aca85cbac8",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Canadian Natural Resources Limited Announces 2026 Third Quarter Results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQR2NRWXkxWUdmR0puQTZweUdOQTkwZjVzcW9BYkswcjA1b2pkNjU2dnF2MHlZbUduNER3cEU0Z1dxTHVseUdxZmhaOGpyNDNBTDJjV3B2YThHTGl3aHgyMlplRlN2M3ZMcDM3SHVtcnRwdmhPLXFjbWZ0eFphTEIxeXVGOTl3Y1BzZ3FUZURrbHZKMmdpMXZqNDF2OGhHS0VpcC14eW45UUtUSU9WUkZBTGZmR3Rwdw?oc=5",
+      "published_at_utc": "2026-11-05T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "feb7284f923ad4d5",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Baytex Reports Third Quarter 2026 Results; Announces Increased 2026 Capital Plan, 2027 Guidance and Accelerated Three-Year Growth Outlook - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQWklxWHpCbDZWVEs1R2JEcW9fa0FQZVdOcmV4a0tKRUJUSXVKYWViVTVDSDVBTHlpam9UTTF4TEZiQk5ZOGprM0hCUzd4LTNaYndCUDNBMEFFTFdreVNDQTRhMTBxbVZYVU1Pd2Q5SUZONVdPanhQdml3LWh0MEI2SzZ5eFZielZNbVFoWHJrNlFZTTRFRHpaZFJEYUdjQjFpaTVlYkdZNGtMa1FfcWttSE5WNEd0dDZxR3d3a2dFakh1UTFVano0bndQbm1hRWhsbG9zcEFfdFFKSl9wRmttNGhGWE53V3FqVTJla0FCclR1eFN3U25VZnNsSXFwM2Y3OGxJUFhubEdqdw?oc=5",
+      "published_at_utc": "2026-11-05T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "a4faf6e6d2757907",
+      "country": "CA",
+      "language": "en",
+      "source": "TMX Newsfile",
+      "title": "Suncor Energy reports third quarter 2026 results - TMX Newsfile",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPOTdkZk4tSEppdmVpYWRUMlRzTjEwZ0NTMGlPLWIyTkwwNTZJRHdFcXA5SkV0M1hsNWx4b3NqcTNpUDBRbmJsYUdCa2hDVV9lOERCWEdRNDdPSTZXbWJHVU9nSzQ2TmhvTFJwR2dBcU1QMlRNek1yazJwWUNUWHQxNzJHUEpSUkZYNkJPd3ZleFhHT3FyRXk4?oc=5",
+      "published_at_utc": "2026-11-03T08:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -814,6 +1414,18 @@
       "title": "Informazione Regolamentata n. 20165-6-2026 - eMarket STORAGE",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQRGRpeVItNE84aGU0ZkJQbFRaWXhQSW5yV3B1SE1aUm91T211dV9TV0pGeGNiSFB5VnBaUU5PNm1vdXRWRnV0NFBJODRGckNGRzNadUZDcDBNVFNpZ2RKTm1PRjVlSzE5QnRxbjFaS3hUNkVXRE1zZEtUaFFWRl9fT3YxV3R0RHlGRmVDdkxJM2c3UQ?oc=5",
       "published_at_utc": "2026-09-30T07:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "bb8ed6d6e9becb95",
+      "country": "FR",
+      "language": "fr",
+      "source": "GlobeNewswire",
+      "title": "RIBER AFFICHE UNE PROGRESSION DE SES RÉSULTATS AU PREMIER SEMESTRE 2026 - GlobeNewswire",
+      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPaDliSjlnZXJoTXJHQmpWbTQ4NVk3VHVwOFcxZUJLQ3pmcVdCRGRadXNRSG56QWk5amtuZkF4dHJ6TFFnSGNETWdJZktHeVgydjFxVnpDQ2Z1SmZJTGlBenN0X0pySGUyRW9CZzlMRE0yb1BvQnE2c0Z2bmt6d1FudFd6OEZFWEpwY1dUWFlZa1RrR0xfNXhOZ0w3YWZkdTFFT1I0bEJXMjZVeTRnNFZRQVFtcDdKSXJPbnVkN0Roa21BT2E5SjZoMG9yLWtoT3U3dDFZSThLbGMwSlFqZzVFYld3?oc=5",
+      "published_at_utc": "2026-09-24T07:00:00+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null
@@ -1426,6 +2038,18 @@
       "title": "Fleury Michon : Communiqué sur le Chiffre d'affaires 2020 - GlobeNewswire",
       "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQUzJZeEdtWFVfNU81TEpLU1VKNUNiOFJUZXlVMTQ1aHV3dGdBV21YaFo0UWk4VDFkZ0FmazkwLVBjOFlDaVpCcm1MMmpFTWp0XzhhT2NRMkduNFNWaGt6Y1ZlM3pwTDRoYlBJRjhCSVhlTFBpSjh0U2JMNjMyVTBkZVRUODJTNXhJekZOd280RWlIVUpsSG00WkV1YVowRXI4S09iQXEzX1lhblU3dWdyM19YYU9FNUVrak1wZmhVR1JsdEtRTDhfWHlVb0c?oc=5",
       "published_at_utc": "2021-01-28T08:00:00+00:00",
+      "ticker": null,
+      "company_name": null,
+      "market_cap_usd": null
+    },
+    {
+      "id": "144e4832768f780a",
+      "country": "US",
+      "language": "en",
+      "source": "Johnson & Johnson",
+      "title": "Investor news - Johnson & Johnson",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOa0pVYUM2Q0RKS0tBV2dQR1JkNEtELVBNV09hUldVZEc4SzM0YnBkeVUwakxRWllpYmp5bGtRZWE0TVRsejM3dlpyc2hjUG5VMkgzN1hNRlJzeEtsbGxmZGgwYWoybXJWeWs1Qm9CR2V2UjFVdXR5ZWNaWlZHb0FxLXNIZ0ZCMGRxMW5JTDJ1cUo1a2lpdC13aHdWanZUeS1hTngwRkdybENBSmhOVENlWW1UVlA3QnI1aVoxTWd1Z1k5R2d5VHlCcUpSNGQ?oc=5",
+      "published_at_utc": "2020-12-30T04:32:51+00:00",
       "ticker": null,
       "company_name": null,
       "market_cap_usd": null

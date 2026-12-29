@@ -5,11 +5,13 @@ import re
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
+import trafilatura
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
+from deep_translator import GoogleTranslator
 
 import yfinance as yf
 
@@ -60,6 +62,8 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             language TEXT NOT NULL,
             source TEXT NOT NULL,
             title TEXT NOT NULL,
+            title_en TEXT,
+            body_en TEXT
             url TEXT NOT NULL UNIQUE,
             published_at_utc TEXT NOT NULL,
             fetched_at_utc TEXT NOT NULL,
@@ -81,7 +85,29 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     )
     db.commit()
     return db
+    
+def translate_to_english(text: str, lang: str) -> str:
+    if not text or lang == "en":
+        return text
+    try:
+        # GoogleTranslator limit is ~5000 chars; truncate safely for free tier
+        return GoogleTranslator(source="auto", target="en").translate(text[:4500]) or text
+    except Exception as exc:
+        print(f"[warn] translation failed: {exc}")
+        return text
 
+def fetch_article_body_en(url: str, lang: str) -> str | None:
+    try:
+        downloaded = trafilatura.fetch_url(url)
+        if not downloaded:
+            return None
+        raw_text = trafilatura.extract(downloaded) or ""
+        if not raw_text:
+            return None
+        raw_text = raw_text[:4500]
+        return translate_to_english(raw_text, lang)
+    except Exception:
+        return None
 
 def extract_yf_symbol(title: str, country: str) -> tuple[str | None, str | None]:
     """Return (display_ticker, yf_symbol) if a ticker pattern appears in the headline."""
@@ -257,22 +283,32 @@ class MultiCountryFirehoseFetcher:
 
         return items
 
-
 def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
     inserted = 0
     for item in items:
+        # Skip if already saved so we don't re-translate or re-scrape old articles
+        exists = db.execute(
+            "SELECT 1 FROM articles WHERE url = ?",
+            (item["url"],),
+        ).fetchone()
+        if exists:
+            continue
+
         disp_ticker, yf_symbol = extract_yf_symbol(item["title"], item["country"])
         company_name = None
         cap_usd = None
         if yf_symbol:
             company_name, cap_usd = lookup_market_cap(db, yf_symbol)
 
+        title_en = translate_to_english(item["title"], item["language"])
+        body_en = fetch_article_body_en(item["url"], item["language"])
+
         cur = db.execute(
             """
             INSERT OR IGNORE INTO articles (
-                id, country, language, source, title, url,
+                id, country, language, source, title, title_en, body_en, url,
                 published_at_utc, fetched_at_utc, ticker, company_name, market_cap_usd
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 item["id"],
@@ -280,6 +316,8 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
                 item["language"],
                 item["source"],
                 item["title"],
+                title_en,
+                body_en,
                 item["url"],
                 item["published_at_utc"],
                 item["fetched_at_utc"],
@@ -298,8 +336,8 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
     out_path.parent.mkdir(parents=True, exist_ok=True)
     rows = db.execute(
         """
-        SELECT id, country, language, source, title, url,
-               published_at_utc, ticker, company_name, market_cap_usd
+        SELECT id, country, language, source, title_en, url,
+               published_at_utc, ticker, company_name, market_cap_usd, body_en
         FROM articles
         ORDER BY published_at_utc DESC
         LIMIT ?
@@ -316,12 +354,13 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
                 "country": r[1],
                 "language": r[2],
                 "source": r[3],
-                "title": r[4],
+                "title_en": r[4],
                 "url": r[5],
                 "published_at_utc": r[6],
                 "ticker": r[7],
                 "company_name": r[8],
                 "market_cap_usd": r[9],
+                "body_en": r[10],
             }
             for r in rows
         ],

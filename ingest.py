@@ -19,7 +19,6 @@ from deep_translator import GoogleTranslator
 DB_PATH = Path("market_news.db")
 FEED_PATH = Path("docs/feed.json")
 
-# Common Yahoo Finance exchange suffix mapping
 EXCHANGE_SUFFIX = {
     "BIT": ".MI",
     "MIL": ".MI",
@@ -45,7 +44,6 @@ TICKER_RE = re.compile(
     r"|(?:\$([A-Z]{1,5})\b)"
 )
 
-# Simple FX fallback to convert local market caps into USD
 FX_TO_USD = {"USD": 1.0, "EUR": 1.08, "CAD": 0.72, "GBP": 1.27}
 
 
@@ -70,7 +68,10 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             fetched_at_utc TEXT NOT NULL,
             ticker TEXT,
             company_name TEXT,
-            market_cap_usd REAL
+            market_cap_usd REAL,
+            price_usd REAL,
+            volume REAL,
+            shares_float REAL
         )
         """
     )
@@ -81,7 +82,13 @@ def init_db(db_path: Path) -> sqlite3.Connection:
         db.commit()
         return init_db(db_path)
 
-    for col, col_type in [("title_en", "TEXT"), ("body_en", "TEXT")]:
+    for col, col_type in [
+        ("title_en", "TEXT"),
+        ("body_en", "TEXT"),
+        ("price_usd", "REAL"),
+        ("volume", "REAL"),
+        ("shares_float", "REAL"),
+    ]:
         if col not in cols:
             db.execute(f"ALTER TABLE articles ADD COLUMN {col} {col_type}")
 
@@ -91,10 +98,22 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             yf_symbol TEXT PRIMARY KEY,
             company_name TEXT,
             market_cap_usd REAL,
+            price_usd REAL,
+            volume REAL,
+            shares_float REAL,
             updated_at_utc TEXT NOT NULL
         )
         """
     )
+    mcols = {row[1] for row in db.execute("PRAGMA table_info(market_caps)").fetchall()}
+    for col, col_type in [
+        ("price_usd", "REAL"),
+        ("volume", "REAL"),
+        ("shares_float", "REAL"),
+    ]:
+        if col not in mcols:
+            db.execute(f"ALTER TABLE market_caps ADD COLUMN {col} {col_type}")
+
     db.commit()
     return db
 
@@ -123,74 +142,91 @@ def fetch_article_body_en(url: str, lang: str) -> str | None:
 
 
 def extract_yf_symbol(title: str, country: str) -> tuple[str | None, str | None]:
-    """Return (display_ticker, yf_symbol) if a ticker pattern appears in the headline."""
     m = TICKER_RE.search(title)
     if not m:
         return None, None
 
     exch, sym, dollar_sym = m.group(1), m.group(2), m.group(3)
     if dollar_sym:
-        if country == "US":
-            return dollar_sym, dollar_sym
-        return None, None
+        return (dollar_sym, dollar_sym) if country == "US" else (None, None)
 
     suffix = EXCHANGE_SUFFIX.get(exch.upper(), "")
     return sym, f"{sym}{suffix}"
 
 
-def lookup_market_cap(db: sqlite3.Connection, yf_symbol: str) -> tuple[str | None, float | None]:
+def lookup_quote_snapshot(
+    db: sqlite3.Connection, yf_symbol: str
+) -> tuple[str | None, float | None, float | None, float | None, float | None]:
     row = db.execute(
-        "SELECT company_name, market_cap_usd, updated_at_utc FROM market_caps WHERE yf_symbol = ?",
+        """
+        SELECT company_name, market_cap_usd, price_usd, volume, shares_float, updated_at_utc
+        FROM market_caps WHERE yf_symbol = ?
+        """,
         (yf_symbol,),
     ).fetchone()
 
     if row:
         try:
-            updated = datetime.fromisoformat(row[2])
+            updated = datetime.fromisoformat(row[5])
             if datetime.now(timezone.utc) - updated < timedelta(days=7):
-                return row[0], row[1]
+                return row[0], row[1], row[2], row[3], row[4]
         except Exception:
             pass
 
     company_name = None
     cap_usd = None
+    price_usd = None
+    volume = None
+    shares_float = None
+
     try:
-        info = yf.Ticker(yf_symbol).info or {}
-        raw_cap = info.get("marketCap")
+        ticker_obj = yf.Ticker(yf_symbol)
+        info = ticker_obj.info or {}
         currency = (info.get("currency") or "USD").upper()
+        rate = FX_TO_USD.get(currency, 1.0)
         company_name = info.get("shortName") or info.get("longName")
+
+        raw_cap = info.get("marketCap")
         if raw_cap:
-            rate = FX_TO_USD.get(currency, 1.0)
             cap_usd = float(raw_cap) * rate
+
+        raw_price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
+        if raw_price is not None:
+            price_usd = float(raw_price) * rate
+
+        raw_vol = info.get("volume") or info.get("regularMarketVolume")
+        if raw_vol is not None:
+            volume = float(raw_vol)
+
+        raw_shares = info.get("floatShares") or info.get("sharesOutstanding")
+        if raw_shares is not None:
+            shares_float = float(raw_shares)
     except Exception as exc:
         print(f"[warn] yfinance lookup failed for {yf_symbol}: {exc}")
 
     db.execute(
         """
-        INSERT INTO market_caps (yf_symbol, company_name, market_cap_usd, updated_at_utc)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO market_caps (
+            yf_symbol, company_name, market_cap_usd, price_usd, volume, shares_float, updated_at_utc
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(yf_symbol) DO UPDATE SET
-            company_name = excluded.company_name,
-            market_cap_usd = excluded.market_cap_usd,
+            company_name = COALESCE(excluded.company_name, market_caps.company_name),
+            market_cap_usd = COALESCE(excluded.market_cap_usd, market_caps.market_cap_usd),
+            price_usd = COALESCE(excluded.price_usd, market_caps.price_usd),
+            volume = COALESCE(excluded.volume, market_caps.volume),
+            shares_float = COALESCE(excluded.shares_float, market_caps.shares_float),
             updated_at_utc = excluded.updated_at_utc
         """,
-        (yf_symbol, company_name, cap_usd, utc_now_iso()),
+        (yf_symbol, company_name, cap_usd, price_usd, volume, shares_float, utc_now_iso()),
     )
     db.commit()
     time.sleep(0.3)
-    return company_name, cap_usd
+    return company_name, cap_usd, price_usd, volume, shares_float
 
 
 def fetch_otc_news(limit: int = 30) -> list[dict]:
-    """Fetch latest OTC Markets news releases with explicit ticker symbols."""
     url = f"https://backend.otcmarkets.com/otcapi/company/dns/news?page=1&pageSize={limit}"
-    req = Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (EU-InfoArb)",
-            "Accept": "application/json",
-        },
-    )
+    req = Request(url, headers={"User-Agent": "Mozilla/5.0 (EU-InfoArb)", "Accept": "application/json"})
     items: list[dict] = []
     try:
         with urlopen(req, timeout=15) as resp:
@@ -210,12 +246,16 @@ def fetch_otc_news(limit: int = 30) -> list[dict]:
             continue
 
         pub_raw = rec.get("releaseDate")
-        if pub_raw:
-            try:
-                published_at = datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00")).astimezone(timezone.utc).replace(microsecond=0).isoformat()
-            except Exception:
-                published_at = utc_now_iso()
-        else:
+        try:
+            published_at = (
+                datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00"))
+                .astimezone(timezone.utc)
+                .replace(microsecond=0)
+                .isoformat()
+                if pub_raw
+                else utc_now_iso()
+            )
+        except Exception:
             published_at = utc_now_iso()
 
         items.append(
@@ -237,67 +277,18 @@ def fetch_otc_news(limit: int = 30) -> list[dict]:
 
 
 class MultiCountryFirehoseFetcher:
-    """Zero-key firehose for IT, FR, GR, CA, and US disclosures & earnings."""
-
     def __init__(self, max_items_per_query: int = 25) -> None:
         self.max_items = max_items_per_query
         self.feeds: list[tuple[str, str, str, str, str, str]] = [
-            # Italy
             ("IT", "it", "it", "IT", "IT:it", "site:emarketstorage.it OR site:1info.it"),
-            (
-                "IT",
-                "it",
-                "it",
-                "IT",
-                "IT:it",
-                "(site:teleborsa.it OR site:borsaitaliana.it) (risultati OR trimestre OR bilancio OR utile OR ricavi OR dividendo)",
-            ),
-            # France
+            ("IT", "it", "it", "IT", "IT:it", "(site:teleborsa.it OR site:borsaitaliana.it) (risultati OR trimestre OR bilancio OR utile OR ricavi OR dividendo)"),
             ("FR", "fr", "fr", "FR", "FR:fr", "site:info-financiere.gouv.fr OR site:actusnews.com"),
-            (
-                "FR",
-                "fr",
-                "fr",
-                "FR",
-                "FR:fr",
-                "site:globenewswire.com (Euronext Paris OR Euronext Growth) (résultats OR chiffre d'affaires OR communiqué)",
-            ),
-            # Greece
+            ("FR", "fr", "fr", "FR", "FR:fr", "site:globenewswire.com (Euronext Paris OR Euronext Growth) (résultats OR chiffre d'affaires OR communiqué)"),
             ("GR", "el", "el", "GR", "GR:el", 'site:athexgroup.gr OR "ATHEX" (αποτελέσματα OR ανακοίνωση OR earnings)'),
-            (
-                "GR",
-                "en",
-                "en",
-                "US",
-                "US:en",
-                'site:athexgroup.gr OR "Athens Exchange" (results OR announcement OR acquisition)',
-            ),
-            # Canada
-            (
-                "CA",
-                "en",
-                "en",
-                "CA",
-                "CA:en",
-                "site:newsfilecorp.com (results OR earnings OR financial OR announces OR acquisition)",
-            ),
-            (
-                "CA",
-                "en",
-                "en",
-                "CA",
-                "CA:en",
-                "site:globenewswire.com (TSX OR TSXV OR CSE) (earnings OR results OR financial)",
-            ),
-            # United States
-            (
-                "US",
-                "en",
-                "en",
-                "US",
-                "US:en",
-                '(site:globenewswire.com OR site:businesswire.com OR site:prnewswire.com) ("reports" OR "announces") (results OR earnings OR quarter)',
-            ),
+            ("GR", "en", "en", "US", "US:en", 'site:athexgroup.gr OR "Athens Exchange" (results OR announcement OR acquisition)'),
+            ("CA", "en", "en", "CA", "CA:en", "site:newsfilecorp.com (results OR earnings OR financial OR announces OR acquisition)"),
+            ("CA", "en", "en", "CA", "CA:en", "site:globenewswire.com (TSX OR TSXV OR CSE) (earnings OR results OR financial)"),
+            ("US", "en", "en", "US", "US:en", '(site:globenewswire.com OR site:businesswire.com OR site:prnewswire.com) ("reports" OR "announces") (results OR earnings OR quarter)'),
         ]
 
     def fetch_all(self) -> list[dict]:
@@ -353,14 +344,9 @@ class MultiCountryFirehoseFetcher:
 def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
     inserted = 0
     for item in items:
-        exists = db.execute(
-            "SELECT 1 FROM articles WHERE url = ?",
-            (item["url"],),
-        ).fetchone()
-        if exists:
+        if db.execute("SELECT 1 FROM articles WHERE url = ?", (item["url"],)).fetchone():
             continue
 
-        # Use explicit ticker when provided (e.g., OTC Markets); otherwise regex the headline
         if item.get("ticker"):
             disp_ticker = item["ticker"]
             yf_symbol = item["ticker"]
@@ -369,8 +355,12 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
 
         company_name = item.get("company_name")
         cap_usd = item.get("market_cap_usd")
+        price_usd = None
+        volume = None
+        shares_float = None
+
         if yf_symbol:
-            looked_up_name, looked_up_cap = lookup_market_cap(db, yf_symbol)
+            looked_up_name, looked_up_cap, price_usd, volume, shares_float = lookup_quote_snapshot(db, yf_symbol)
             company_name = company_name or looked_up_name
             cap_usd = looked_up_cap if looked_up_cap is not None else cap_usd
 
@@ -381,8 +371,9 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
             """
             INSERT OR IGNORE INTO articles (
                 id, country, language, source, title, title_en, body_en, url,
-                published_at_utc, fetched_at_utc, ticker, company_name, market_cap_usd
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                published_at_utc, fetched_at_utc, ticker, company_name,
+                market_cap_usd, price_usd, volume, shares_float
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 item["id"],
@@ -398,6 +389,9 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
                 disp_ticker,
                 company_name,
                 cap_usd,
+                price_usd,
+                volume,
+                shares_float,
             ),
         )
         if cur.rowcount > 0:
@@ -411,7 +405,8 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
     rows = db.execute(
         """
         SELECT id, country, language, source, title, title_en, body_en, url,
-               published_at_utc, ticker, company_name, market_cap_usd
+               published_at_utc, ticker, company_name, market_cap_usd,
+               price_usd, volume, shares_float
         FROM articles
         ORDER BY published_at_utc DESC
         LIMIT ?
@@ -436,6 +431,9 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
                 "ticker": r[9],
                 "company_name": r[10],
                 "market_cap_usd": r[11],
+                "price_usd": r[12],
+                "volume": r[13],
+                "shares_float": r[14],
             }
             for r in rows
         ],

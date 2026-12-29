@@ -1,19 +1,20 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
-import trafilatura
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
-from deep_translator import GoogleTranslator
 
+import trafilatura
 import yfinance as yf
+from deep_translator import GoogleTranslator
 
 DB_PATH = Path("market_news.db")
 FEED_PATH = Path("docs/feed.json")
@@ -73,6 +74,17 @@ def init_db(db_path: Path) -> sqlite3.Connection:
         )
         """
     )
+
+    cols = {row[1] for row in db.execute("PRAGMA table_info(articles)").fetchall()}
+    if cols and "url" not in cols:
+        db.execute("DROP TABLE articles")
+        db.commit()
+        return init_db(db_path)
+
+    for col, col_type in [("title_en", "TEXT"), ("body_en", "TEXT")]:
+        if col not in cols:
+            db.execute(f"ALTER TABLE articles ADD COLUMN {col} {col_type}")
+
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS market_caps (
@@ -85,16 +97,17 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     )
     db.commit()
     return db
-    
+
+
 def translate_to_english(text: str, lang: str) -> str:
     if not text or lang == "en":
         return text
     try:
-        # GoogleTranslator limit is ~5000 chars; truncate safely for free tier
         return GoogleTranslator(source="auto", target="en").translate(text[:4500]) or text
     except Exception as exc:
         print(f"[warn] translation failed: {exc}")
         return text
+
 
 def fetch_article_body_en(url: str, lang: str) -> str | None:
     try:
@@ -104,10 +117,10 @@ def fetch_article_body_en(url: str, lang: str) -> str | None:
         raw_text = trafilatura.extract(downloaded) or ""
         if not raw_text:
             return None
-        raw_text = raw_text[:4500]
-        return translate_to_english(raw_text, lang)
+        return translate_to_english(raw_text[:4500], lang)
     except Exception:
         return None
+
 
 def extract_yf_symbol(title: str, country: str) -> tuple[str | None, str | None]:
     """Return (display_ticker, yf_symbol) if a ticker pattern appears in the headline."""
@@ -166,6 +179,61 @@ def lookup_market_cap(db: sqlite3.Connection, yf_symbol: str) -> tuple[str | Non
     db.commit()
     time.sleep(0.3)
     return company_name, cap_usd
+
+
+def fetch_otc_news(limit: int = 30) -> list[dict]:
+    """Fetch latest OTC Markets news releases with explicit ticker symbols."""
+    url = f"https://backend.otcmarkets.com/otcapi/company/dns/news?page=1&pageSize={limit}"
+    req = Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (EU-InfoArb)",
+            "Accept": "application/json",
+        },
+    )
+    items: list[dict] = []
+    try:
+        with urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"[warn] OTC Markets backend fetch failed: {exc}")
+        return items
+
+    records = data.get("records") if isinstance(data, dict) else []
+    for rec in records or []:
+        sym = (rec.get("symbol") or "").strip().upper()
+        title = (rec.get("title") or rec.get("headline") or "").strip()
+        link = (rec.get("url") or "").strip()
+        if link and link.startswith("/"):
+            link = f"https://www.otcmarkets.com{link}"
+        if not title or not link:
+            continue
+
+        pub_raw = rec.get("releaseDate")
+        if pub_raw:
+            try:
+                published_at = datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00")).astimezone(timezone.utc).replace(microsecond=0).isoformat()
+            except Exception:
+                published_at = utc_now_iso()
+        else:
+            published_at = utc_now_iso()
+
+        items.append(
+            {
+                "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:16],
+                "country": "US",
+                "language": "en",
+                "source": "OTC Markets",
+                "title": title,
+                "url": link,
+                "published_at_utc": published_at,
+                "fetched_at_utc": utc_now_iso(),
+                "ticker": sym or None,
+                "company_name": rec.get("companyName") or None,
+                "market_cap_usd": None,
+            }
+        )
+    return items
 
 
 class MultiCountryFirehoseFetcher:
@@ -233,8 +301,6 @@ class MultiCountryFirehoseFetcher:
         ]
 
     def fetch_all(self) -> list[dict]:
-        import hashlib
-
         items: list[dict] = []
         seen_urls: set[str] = set()
 
@@ -283,10 +349,10 @@ class MultiCountryFirehoseFetcher:
 
         return items
 
+
 def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
     inserted = 0
     for item in items:
-        # Skip if already saved so we don't re-translate or re-scrape old articles
         exists = db.execute(
             "SELECT 1 FROM articles WHERE url = ?",
             (item["url"],),
@@ -294,11 +360,19 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
         if exists:
             continue
 
-        disp_ticker, yf_symbol = extract_yf_symbol(item["title"], item["country"])
-        company_name = None
-        cap_usd = None
+        # Use explicit ticker when provided (e.g., OTC Markets); otherwise regex the headline
+        if item.get("ticker"):
+            disp_ticker = item["ticker"]
+            yf_symbol = item["ticker"]
+        else:
+            disp_ticker, yf_symbol = extract_yf_symbol(item["title"], item["country"])
+
+        company_name = item.get("company_name")
+        cap_usd = item.get("market_cap_usd")
         if yf_symbol:
-            company_name, cap_usd = lookup_market_cap(db, yf_symbol)
+            looked_up_name, looked_up_cap = lookup_market_cap(db, yf_symbol)
+            company_name = company_name or looked_up_name
+            cap_usd = looked_up_cap if looked_up_cap is not None else cap_usd
 
         title_en = translate_to_english(item["title"], item["language"])
         body_en = fetch_article_body_en(item["url"], item["language"])
@@ -371,8 +445,10 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
 
 if __name__ == "__main__":
     db = init_db(DB_PATH)
+    otc_items = fetch_otc_news(limit=30)
     fetcher = MultiCountryFirehoseFetcher()
-    fetched = fetcher.fetch_all()
-    new_count = store_and_enrich(db, fetched)
+    rss_items = fetcher.fetch_all()
+    all_fetched = otc_items + rss_items
+    new_count = store_and_enrich(db, all_fetched)
     export_feed_json(db, FEED_PATH)
-    print(f"Fetched: {len(fetched)} | New inserted: {new_count} | Exported to {FEED_PATH}")
+    print(f"Fetched: {len(all_fetched)} (OTC: {len(otc_items)}, RSS: {len(rss_items)}) | New inserted: {new_count} | Exported to {FEED_PATH}")

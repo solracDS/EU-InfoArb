@@ -1,19 +1,49 @@
 from __future__ import annotations
 
-import hashlib
 import json
+import re
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 
+import yfinance as yf
 
 DB_PATH = Path("market_news.db")
 FEED_PATH = Path("docs/feed.json")
+
+# Common Yahoo Finance exchange suffix mapping
+EXCHANGE_SUFFIX = {
+    "BIT": ".MI",
+    "MIL": ".MI",
+    "XMIL": ".MI",
+    "EPA": ".PA",
+    "PAR": ".PA",
+    "XPAR": ".PA",
+    "ATH": ".AT",
+    "ATHEX": ".AT",
+    "TSX": ".TO",
+    "TSE": ".TO",
+    "TSXV": ".V",
+    "CVE": ".V",
+    "CSE": ".CN",
+    "NASDAQ": "",
+    "NYSE": "",
+    "NYSEAMERICAN": "",
+    "AMEX": "",
+}
+
+TICKER_RE = re.compile(
+    r"(?:\b(BIT|MIL|XMIL|EPA|PAR|XPAR|ATH|ATHEX|TSXV|TSX|TSE|CVE|CSE|NASDAQ|NYSE|AMEX|NYSEAMERICAN)\s*:\s*([A-Z0-9.\-]{1,8})\b)"
+    r"|(?:\$([A-Z]{1,5})\b)"
+)
+
+# Simple FX fallback to convert local market caps into USD
+FX_TO_USD = {"USD": 1.0, "EUR": 1.08, "CAD": 0.72, "GBP": 1.27}
 
 
 def utc_now_iso() -> str:
@@ -39,8 +69,77 @@ def init_db(db_path: Path) -> sqlite3.Connection:
         )
         """
     )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS market_caps (
+            yf_symbol TEXT PRIMARY KEY,
+            company_name TEXT,
+            market_cap_usd REAL,
+            updated_at_utc TEXT NOT NULL
+        )
+        """
+    )
     db.commit()
     return db
+
+
+def extract_yf_symbol(title: str, country: str) -> tuple[str | None, str | None]:
+    """Return (display_ticker, yf_symbol) if a ticker pattern appears in the headline."""
+    m = TICKER_RE.search(title)
+    if not m:
+        return None, None
+
+    exch, sym, dollar_sym = m.group(1), m.group(2), m.group(3)
+    if dollar_sym:
+        if country == "US":
+            return dollar_sym, dollar_sym
+        return None, None
+
+    suffix = EXCHANGE_SUFFIX.get(exch.upper(), "")
+    return sym, f"{sym}{suffix}"
+
+
+def lookup_market_cap(db: sqlite3.Connection, yf_symbol: str) -> tuple[str | None, float | None]:
+    row = db.execute(
+        "SELECT company_name, market_cap_usd, updated_at_utc FROM market_caps WHERE yf_symbol = ?",
+        (yf_symbol,),
+    ).fetchone()
+
+    if row:
+        try:
+            updated = datetime.fromisoformat(row[2])
+            if datetime.now(timezone.utc) - updated < timedelta(days=7):
+                return row[0], row[1]
+        except Exception:
+            pass
+
+    company_name = None
+    cap_usd = None
+    try:
+        info = yf.Ticker(yf_symbol).info or {}
+        raw_cap = info.get("marketCap")
+        currency = (info.get("currency") or "USD").upper()
+        company_name = info.get("shortName") or info.get("longName")
+        if raw_cap:
+            rate = FX_TO_USD.get(currency, 1.0)
+            cap_usd = float(raw_cap) * rate
+    except Exception as exc:
+        print(f"[warn] yfinance lookup failed for {yf_symbol}: {exc}")
+
+    db.execute(
+        """
+        INSERT INTO market_caps (yf_symbol, company_name, market_cap_usd, updated_at_utc)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(yf_symbol) DO UPDATE SET
+            company_name = excluded.company_name,
+            market_cap_usd = excluded.market_cap_usd,
+            updated_at_utc = excluded.updated_at_utc
+        """,
+        (yf_symbol, company_name, cap_usd, utc_now_iso()),
+    )
+    db.commit()
+    time.sleep(0.3)
+    return company_name, cap_usd
 
 
 class MultiCountryFirehoseFetcher:
@@ -48,7 +147,6 @@ class MultiCountryFirehoseFetcher:
 
     def __init__(self, max_items_per_query: int = 25) -> None:
         self.max_items = max_items_per_query
-        # (country_code, lang, hl, gl, ceid, query)
         self.feeds: list[tuple[str, str, str, str, str, str]] = [
             # Italy
             ("IT", "it", "it", "IT", "IT:it", "site:emarketstorage.it OR site:1info.it"),
@@ -109,6 +207,8 @@ class MultiCountryFirehoseFetcher:
         ]
 
     def fetch_all(self) -> list[dict]:
+        import hashlib
+
         items: list[dict] = []
         seen_urls: set[str] = set()
 
@@ -153,14 +253,20 @@ class MultiCountryFirehoseFetcher:
                         "market_cap_usd": None,
                     }
                 )
-            time.sleep(0.8)
+            time.sleep(2.0)
 
         return items
 
 
-def store_articles(db: sqlite3.Connection, items: list[dict]) -> int:
+def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
     inserted = 0
     for item in items:
+        disp_ticker, yf_symbol = extract_yf_symbol(item["title"], item["country"])
+        company_name = None
+        cap_usd = None
+        if yf_symbol:
+            company_name, cap_usd = lookup_market_cap(db, yf_symbol)
+
         cur = db.execute(
             """
             INSERT OR IGNORE INTO articles (
@@ -177,9 +283,9 @@ def store_articles(db: sqlite3.Connection, items: list[dict]) -> int:
                 item["url"],
                 item["published_at_utc"],
                 item["fetched_at_utc"],
-                item["ticker"],
-                item["company_name"],
-                item["market_cap_usd"],
+                disp_ticker,
+                company_name,
+                cap_usd,
             ),
         )
         if cur.rowcount > 0:
@@ -202,7 +308,7 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
     ).fetchall()
 
     payload = {
-        "updated_at_utc": utc_now_iso(),
+        "generated_at_utc": utc_now_iso(),
         "count": len(rows),
         "items": [
             {
@@ -227,6 +333,6 @@ if __name__ == "__main__":
     db = init_db(DB_PATH)
     fetcher = MultiCountryFirehoseFetcher()
     fetched = fetcher.fetch_all()
-    new_count = store_articles(db, fetched)
+    new_count = store_and_enrich(db, fetched)
     export_feed_json(db, FEED_PATH)
     print(f"Fetched: {len(fetched)} | New inserted: {new_count} | Exported to {FEED_PATH}")

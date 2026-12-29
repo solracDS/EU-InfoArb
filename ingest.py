@@ -1,242 +1,232 @@
 from __future__ import annotations
 
 import hashlib
-import re
+import json
 import sqlite3
-from dataclasses import dataclass
+import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Iterable, Protocol
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import quote_plus
+from urllib.request import Request, urlopen
 
 
-@dataclass(frozen=True)
-class Company:
-    isin: str
-    ticker: str
-    exchange: str
-    country: str
-    name: str
-    currency: str
-    market_cap_local: float | None
-    market_cap_usd: float | None
-
-
-@dataclass(frozen=True)
-class NewsItem:
-    url: str
-    source: str
-    language: str
-    title: str
-    summary: str | None
-    published_at_utc: str  # ISO-8601 UTC string
-
-
-class NewsFetcher(Protocol):
-    def fetch_for_company(self, company: Company) -> Iterable[NewsItem]:
-        ...
-
-
-class DummyNewsFetcher:
-    """Replace with an RSS/Atom or financial API client."""
-
-    def fetch_for_company(self, company: Company) -> Iterable[NewsItem]:
-        return []
+DB_PATH = Path("market_news.db")
+FEED_PATH = Path("docs/feed.json")
 
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def canonicalize_url(url: str) -> str:
-    parts = urlsplit(url.strip())
-    tracking_prefixes = ("utm_", "fbclid", "gclid", "mc_cid", "mc_eid")
-    kept_query = [
-        (k, v)
-        for k, v in parse_qsl(parts.query, keep_blank_values=True)
-        if not k.lower().startswith(tracking_prefixes)
-    ]
-    clean_path = re.sub(r"/+$", "", parts.path.lower()) or "/"
-    return urlunsplit(
-        (parts.scheme.lower(), parts.netloc.lower(), clean_path, urlencode(kept_query), "")
+def init_db(db_path: Path) -> sqlite3.Connection:
+    db = sqlite3.connect(db_path)
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS articles (
+            id TEXT PRIMARY KEY,
+            country TEXT NOT NULL,
+            language TEXT NOT NULL,
+            source TEXT NOT NULL,
+            title TEXT NOT NULL,
+            url TEXT NOT NULL UNIQUE,
+            published_at_utc TEXT NOT NULL,
+            fetched_at_utc TEXT NOT NULL,
+            ticker TEXT,
+            company_name TEXT,
+            market_cap_usd REAL
+        )
+        """
     )
+    db.commit()
+    return db
 
 
-def compute_content_hash(title: str, source: str, published_at_utc: str) -> str:
-    norm_title = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
-    day = published_at_utc[:10]
-    payload = f"{norm_title}|{source.strip().lower()}|{day}"
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+class MultiCountryFirehoseFetcher:
+    """Zero-key firehose for IT, FR, GR, CA, and US disclosures & earnings."""
+
+    def __init__(self, max_items_per_query: int = 25) -> None:
+        self.max_items = max_items_per_query
+        # (country_code, lang, hl, gl, ceid, query)
+        self.feeds: list[tuple[str, str, str, str, str, str]] = [
+            # Italy
+            ("IT", "it", "it", "IT", "IT:it", "site:emarketstorage.it OR site:1info.it"),
+            (
+                "IT",
+                "it",
+                "it",
+                "IT",
+                "IT:it",
+                "(site:teleborsa.it OR site:borsaitaliana.it) (risultati OR trimestre OR bilancio OR utile OR ricavi OR dividendo)",
+            ),
+            # France
+            ("FR", "fr", "fr", "FR", "FR:fr", "site:info-financiere.gouv.fr OR site:actusnews.com"),
+            (
+                "FR",
+                "fr",
+                "fr",
+                "FR",
+                "FR:fr",
+                "site:globenewswire.com (Euronext Paris OR Euronext Growth) (résultats OR chiffre d'affaires OR communiqué)",
+            ),
+            # Greece
+            ("GR", "el", "el", "GR", "GR:el", 'site:athexgroup.gr OR "ATHEX" (αποτελέσματα OR ανακοίνωση OR earnings)'),
+            (
+                "GR",
+                "en",
+                "en",
+                "US",
+                "US:en",
+                'site:athexgroup.gr OR "Athens Exchange" (results OR announcement OR acquisition)',
+            ),
+            # Canada
+            (
+                "CA",
+                "en",
+                "en",
+                "CA",
+                "CA:en",
+                "site:newsfilecorp.com (results OR earnings OR financial OR announces OR acquisition)",
+            ),
+            (
+                "CA",
+                "en",
+                "en",
+                "CA",
+                "CA:en",
+                "site:globenewswire.com (TSX OR TSXV OR CSE) (earnings OR results OR financial)",
+            ),
+            # United States
+            (
+                "US",
+                "en",
+                "en",
+                "US",
+                "US:en",
+                '(site:globenewswire.com OR site:businesswire.com OR site:prnewswire.com) ("reports" OR "announces") (results OR earnings OR quarter)',
+            ),
+        ]
+
+    def fetch_all(self) -> list[dict]:
+        items: list[dict] = []
+        seen_urls: set[str] = set()
+
+        for country, lang, hl, gl, ceid, q in self.feeds:
+            url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl}&gl={gl}&ceid={ceid}"
+            req = Request(url, headers={"User-Agent": "Mozilla/5.0 (EU-InfoArb)"})
+            try:
+                with urlopen(req, timeout=15) as resp:
+                    root = ET.fromstring(resp.read())
+            except Exception as exc:
+                print(f"[warn] {country} feed failed: {exc}")
+                continue
+
+            for entry in root.findall("./channel/item")[: self.max_items]:
+                title = (entry.findtext("title") or "").strip()
+                link = (entry.findtext("link") or "").strip()
+                pub_raw = (entry.findtext("pubDate") or "").strip()
+                source = (entry.findtext("source") or f"{country} Wire").strip()
+
+                if not title or not link or link in seen_urls:
+                    continue
+                seen_urls.add(link)
+
+                try:
+                    pub_utc = parsedate_to_datetime(pub_raw).astimezone(timezone.utc)
+                    published_at = pub_utc.replace(microsecond=0).isoformat()
+                except Exception:
+                    published_at = utc_now_iso()
+
+                items.append(
+                    {
+                        "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:16],
+                        "country": country,
+                        "language": lang,
+                        "source": source,
+                        "title": title,
+                        "url": link,
+                        "published_at_utc": published_at,
+                        "fetched_at_utc": utc_now_iso(),
+                        "ticker": None,
+                        "company_name": None,
+                        "market_cap_usd": None,
+                    }
+                )
+            time.sleep(0.8)
+
+        return items
 
 
-def init_db(db_path: Path, schema_path: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path)
-    conn.executescript(schema_path.read_text(encoding="utf-8"))
-    return conn
-
-
-def upsert_companies(conn: sqlite3.Connection, companies: Iterable[Company]) -> None:
-    now = utc_now_iso()
-    rows = [
-        (
-            c.isin,
-            c.ticker,
-            c.exchange,
-            c.country,
-            c.name,
-            c.currency,
-            c.market_cap_local,
-            c.market_cap_usd,
-            now,
-        )
-        for c in companies
-    ]
-    with conn:
-        conn.executemany(
-            """
-            INSERT INTO companies (
-                isin, ticker, exchange, country, name, currency,
-                market_cap_local, market_cap_usd, updated_at_utc
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(isin) DO UPDATE SET
-                ticker = excluded.ticker,
-                exchange = excluded.exchange,
-                country = excluded.country,
-                name = excluded.name,
-                currency = excluded.currency,
-                market_cap_local = excluded.market_cap_local,
-                market_cap_usd = excluded.market_cap_usd,
-                updated_at_utc = excluded.updated_at_utc
-            """,
-            rows,
-        )
-
-
-def select_universe(
-    conn: sqlite3.Connection,
-    *,
-    country: str | None = None,
-    exchange: str | None = None,
-    min_cap_usd: float | None = None,
-    max_cap_usd: float | None = None,
-) -> list[Company]:
-    clauses = ["market_cap_usd IS NOT NULL"]
-    params: list[object] = []
-
-    if country:
-        clauses.append("country = ?")
-        params.append(country.upper())
-    if exchange:
-        clauses.append("exchange = ?")
-        params.append(exchange.upper())
-    if min_cap_usd is not None:
-        clauses.append("market_cap_usd >= ?")
-        params.append(min_cap_usd)
-    if max_cap_usd is not None:
-        clauses.append("market_cap_usd <= ?")
-        params.append(max_cap_usd)
-
-    sql = f"""
-        SELECT isin, ticker, exchange, country, name, currency,
-               market_cap_local, market_cap_usd
-        FROM companies
-        WHERE {' AND '.join(clauses)}
-        ORDER BY market_cap_usd DESC
-    """
-    rows = conn.execute(sql, params).fetchall()
-    return [Company(*r) for r in rows]
-
-
-def store_article_for_company(
-    conn: sqlite3.Connection,
-    company: Company,
-    item: NewsItem,
-    match_method: str = "ticker",
-) -> bool:
-    """Returns True if a new article row was inserted; False if deduplicated."""
-    canon_url = canonicalize_url(item.url)
-    content_hash = compute_content_hash(item.title, item.source, item.published_at_utc)
-    now = utc_now_iso()
-
-    with conn:
-        cur = conn.execute(
+def store_articles(db: sqlite3.Connection, items: list[dict]) -> int:
+    inserted = 0
+    for item in items:
+        cur = db.execute(
             """
             INSERT OR IGNORE INTO articles (
-                canonical_url, content_hash, source, language,
-                title, summary, published_at_utc, fetched_at_utc
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                id, country, language, source, title, url,
+                published_at_utc, fetched_at_utc, ticker, company_name, market_cap_usd
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                canon_url,
-                content_hash,
-                item.source,
-                item.language,
-                item.title.strip(),
-                item.summary,
-                item.published_at_utc,
-                now,
+                item["id"],
+                item["country"],
+                item["language"],
+                item["source"],
+                item["title"],
+                item["url"],
+                item["published_at_utc"],
+                item["fetched_at_utc"],
+                item["ticker"],
+                item["company_name"],
+                item["market_cap_usd"],
             ),
         )
-        inserted = cur.rowcount == 1
-
-        row = conn.execute(
-            """
-            SELECT id FROM articles
-            WHERE canonical_url = ? OR content_hash = ?
-            LIMIT 1
-            """,
-            (canon_url, content_hash),
-        ).fetchone()
-        if row is None:
-            return False
-
-        conn.execute(
-            """
-            INSERT OR IGNORE INTO company_news (isin, article_id, match_method)
-            VALUES (?, ?, ?)
-            """,
-            (company.isin, row[0], match_method),
-        )
-        return inserted
+        if cur.rowcount > 0:
+            inserted += 1
+    db.commit()
+    return inserted
 
 
-def run_ingestion(
-    conn: sqlite3.Connection,
-    fetcher: NewsFetcher,
-    *,
-    country: str | None = None,
-    exchange: str | None = None,
-    min_cap_usd: float | None = None,
-    max_cap_usd: float | None = None,
-) -> dict[str, int]:
-    universe = select_universe(
-        conn,
-        country=country,
-        exchange=exchange,
-        min_cap_usd=min_cap_usd,
-        max_cap_usd=max_cap_usd,
-    )
-    stats = {"companies": len(universe), "new_articles": 0, "deduped_or_linked": 0}
+def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = db.execute(
+        """
+        SELECT id, country, language, source, title, url,
+               published_at_utc, ticker, company_name, market_cap_usd
+        FROM articles
+        ORDER BY published_at_utc DESC
+        LIMIT ?
+        """,
+        (limit,),
+    ).fetchall()
 
-    for company in universe:
-        for item in fetcher.fetch_for_company(company):
-            if store_article_for_company(conn, company, item):
-                stats["new_articles"] += 1
-            else:
-                stats["deduped_or_linked"] += 1
-    return stats
+    payload = {
+        "updated_at_utc": utc_now_iso(),
+        "count": len(rows),
+        "items": [
+            {
+                "id": r[0],
+                "country": r[1],
+                "language": r[2],
+                "source": r[3],
+                "title": r[4],
+                "url": r[5],
+                "published_at_utc": r[6],
+                "ticker": r[7],
+                "company_name": r[8],
+                "market_cap_usd": r[9],
+            }
+            for r in rows
+        ],
+    }
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    db = init_db(Path("market_news.db"), Path("schema.sql"))
-    upsert_companies(
-        db,
-        [
-            Company("US67066G1040", "NVDA", "NASDAQ", "US", "NVIDIA Corp", "USD", 3e12, 3e12),
-            Company("PTJMT0AE0001", "JMT", "ENXTL", "PT", "Jeronimo Martins", "EUR", 1.2e10, 1.3e10),
-        ],
-    )
-    summary = run_ingestion(db, DummyNewsFetcher(), min_cap_usd=1e9)
-    print(summary)
+    db = init_db(DB_PATH)
+    fetcher = MultiCountryFirehoseFetcher()
+    fetched = fetcher.fetch_all()
+    new_count = store_articles(db, fetched)
+    export_feed_json(db, FEED_PATH)
+    print(f"Fetched: {len(fetched)} | New inserted: {new_count} | Exported to {FEED_PATH}")

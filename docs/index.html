@@ -3,293 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EU-InfoArb — Market News</title>
+  <title>EU-InfoArb — Microcap Terminal</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #0f1115;
-      --card: #171a21;
-      --border: #2a2f3a;
-      --text: #e6e8ec;
-      --muted: #9aa3b2;
-      --accent: #4f8cff;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-2: #f6f8fb;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --accent: #0f62fe;
+      --accent-soft: #e8f1ff;
+      --pill-bg: #f1f5f9;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 13px; }
+    .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 14px;
     }
-    main { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.35rem; margin: 0; }
-    .meta { font-size: 0.85rem; color: var(--muted); }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    .brand .sub { color: var(--accent); font-size: 12px; font-weight: 600; }
+    .status { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+    /* Preset pills */
+    .presets {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      background: var(--surface); border-bottom: 1px solid var(--line-soft); padding: 6px 14px;
+    }
+    .pill {
+      border: 1px solid var(--line); background: var(--pill-bg); color: var(--ink);
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    /* Filter bar */
     .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem;
-      margin-bottom: 1.25rem;
-      align-items: end;
+      display: grid; grid-template-columns: 160px 1fr 150px 115px 110px 165px auto;
+      gap: 8px; align-items: end;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 14px;
     }
-    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); }
-    label.check {
-      flex-direction: row;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.8rem;
-      padding-bottom: 0.45rem;
-      cursor: pointer;
+    .field { display: flex; flex-direction: column; gap: 2px; }
+    .field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .field input, .field select {
+      height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--surface); color: var(--ink); font-size: 12.5px;
     }
-    input, select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.45rem 0.6rem;
-      font-size: 0.9rem;
+    .check-inline { display: flex; align-items: center; gap: 5px; height: 30px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+
+    /* Split workspace */
+    .workspace { display: grid; grid-template-columns: 1fr 400px; flex: 1; min-height: 0; }
+    .table-pane { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border-right: 1px solid var(--line); }
+    .table-wrap { flex: 1; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead th {
+      position: sticky; top: 0; z-index: 2; background: var(--surface-2);
+      border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left;
+      font-size: 11.5px; font-weight: 700; color: var(--ink); cursor: pointer; user-select: none;
     }
-    .list { display: flex; flex-direction: column; gap: 0.7rem; }
-    .item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
+    thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr { border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.selected { background: var(--accent-soft); }
+    tbody td { padding: 7px 8px; vertical-align: top; overflow: hidden; text-overflow: ellipsis; }
+    .date-cell { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+    .headline-cell { font-weight: 500; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+    .meta-line { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sym-link { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .sym-link:hover { text-decoration: underline; }
+
+    /* Pagination */
+    .pager {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface-2); border-top: 1px solid var(--line); padding: 6px 12px; font-size: 12px;
     }
-    .item a.headline { color: var(--text); text-decoration: none; font-weight: 600; font-size: 1rem; }
-    .item a.headline:hover { color: var(--accent); text-decoration: underline; }
-    .orig-title { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--muted); }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem; font-size: 0.75rem; }
-    .badge {
-      background: #232834;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.1rem 0.45rem;
-      color: var(--muted);
+    .pager-btns { display: flex; gap: 4px; align-items: center; }
+    .pg-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 5px; padding: 3px 8px; cursor: pointer; font-size: 12px;
     }
-    .actions { display: flex; gap: 0.5rem; margin-top: 0.65rem; flex-wrap: wrap; }
-    .btn {
-      background: #232834;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.8rem;
-      cursor: pointer;
+    .pg-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pg-btn:disabled { opacity: .45; cursor: default; }
+
+    /* Right drawer */
+    .drawer { display: flex; flex-direction: column; background: var(--surface); overflow: hidden; }
+    .drawer-tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .tab-btn {
+      flex: 1; border: 0; background: transparent; padding: 9px 6px; font-size: 12px;
+      font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
     }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .empty { text-align: center; color: var(--muted); padding: 2rem; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+    .drawer-body { flex: 1; overflow: auto; padding: 14px; }
+    .drawer-title { margin: 0 0 10px; font-size: 15px; line-height: 1.35; font-weight: 700; }
+    .snap-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 8px; margin-bottom: 12px;
+    }
+    .snap-k { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .snap-v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .drawer-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .drawer-text { white-space: pre-line; line-height: 1.6; font-size: 13px; color: var(--ink); }
+    .drawer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .action-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600;
+    }
+    .action-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .past-item { padding: 8px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+    .past-item:hover .past-t { color: var(--accent); }
+    .past-t { font-weight: 600; font-size: 12.5px; }
+    .past-d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+
+    @media (max-width: 980px) {
+      .app { height: auto; overflow: visible; }
+      .filters { grid-template-columns: repeat(2, 1fr); }
+      .workspace { grid-template-columns: 1fr; }
+      .table-pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 55vh; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>EU-InfoArb — Global Market News</h1>
-      <div class="meta" id="status">Loading feed.json...</div>
-    </header>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>EU-InfoArb</h1>
+        <span class="sub">Global Microcap News Terminal</span>
+      </div>
+      <div class="status" id="status">Loading feed.json...</div>
+    </div>
 
-    <section class="filters" aria-label="News filters">
-      <label>
-        Country
-        <select id="country">
-          <option value="">All (IT, FR, GR, CA, US)</option>
-          <option value="IT">Italy (IT)</option>
-          <option value="FR">France (FR)</option>
-          <option value="GR">Greece (GR)</option>
-          <option value="CA">Canada (CA)</option>
-          <option value="US">United States (US)</option>
-        </select>
-      </label>
-      <label>
-        Language
-        <select id="language">
-          <option value="">All</option>
-          <option value="en">English</option>
-          <option value="fr">French</option>
-          <option value="it">Italian</option>
-          <option value="el">Greek</option>
-        </select>
-      </label>
-      <label>
-        Market Cap Bucket
+    <div class="presets" id="presets">
+      <button class="pill active" data-preset="all">All News</button>
+      <button class="pill" data-preset="micro">Microcaps (&lt;$300M)</button>
+      <button class="pill" data-preset="earnings">Earnings &amp; Results</button>
+      <button class="pill" data-preset="offerings">Offerings &amp; Financing</button>
+      <button class="pill" data-preset="ma">M&amp;A &amp; Deals</button>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label for="symbol">Symbol / Company</label>
+        <input id="symbol" type="search" placeholder="e.g. LOCL, ROVA.CN" />
+      </div>
+      <div class="field">
+        <label for="search">Smart Search</label>
+        <input id="search" type="search" placeholder="Headline, body, source..." />
+      </div>
+      <div class="field">
+        <label for="capBucket">Market Cap</label>
         <select id="capBucket">
           <option value="all">All Caps</option>
-          <option value="nano">Nano-cap ($0 – $50M)</option>
-          <option value="micro">Micro-cap ($50M – $300M)</option>
-          <option value="small">Small-cap ($300M – $2B)</option>
-          <option value="mid">Mid-cap ($2B – $10B)</option>
-          <option value="large">Large-cap ($10B – $200B)</option>
-          <option value="mega">Mega-cap ($200B+)</option>
-          <option value="custom">Custom range</option>
+          <option value="nano">Nano (&lt;$50M)</option>
+          <option value="micro">Micro ($50M–$300M)</option>
+          <option value="small">Small ($300M–$2B)</option>
+          <option value="mid">Mid ($2B–$10B)</option>
+          <option value="large">Large ($10B–$200B)</option>
+          <option value="mega">Mega ($200B+)</option>
         </select>
-      </label>
-      <label>
-        Min Cap (USD $M)
-        <input id="minCap" type="number" min="0" step="10" placeholder="e.g. 50" />
-      </label>
-      <label>
-        Max Cap (USD $M)
-        <input id="maxCap" type="number" min="0" step="10" placeholder="e.g. 300" />
-      </label>
-      <label>
-        Search
-        <input id="search" type="search" placeholder="Ticker, company, headline..." />
-      </label>
-      <label class="check">
-        <input id="includeUnknown" type="checkbox" checked />
-        Include unknown cap (Cap N/A)
-      </label>
-    </section>
-
-    <section class="list" id="feed"></section>
-  </main>
-
-  <div id="readerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:50;padding:24px;overflow-y:auto;">
-    <div style="max-width:760px;margin:40px auto;background:#111827;border:1px solid #334155;border-radius:12px;padding:24px;color:#e2e8f0;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
-        <h2 id="modalTitle" style="margin:0;font-size:20px;line-height:1.3;"></h2>
-        <button id="closeModalBtn" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:6px 12px;cursor:pointer;">Close</button>
       </div>
-      <p id="modalMeta" style="color:#94a3b8;font-size:13px;margin:8px 0 16px;"></p>
-      <div id="modalBody" style="white-space:pre-line;line-height:1.65;font-size:15px;"></div>
-      <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:20px;color:#60a5fa;text-decoration:none;font-weight:500;">Open original article →</a>
+      <div class="field">
+        <label for="country">Country</label>
+        <select id="country">
+          <option value="">All (5)</option>
+          <option value="US">US</option>
+          <option value="CA">CA</option>
+          <option value="IT">IT</option>
+          <option value="FR">FR</option>
+          <option value="GR">GR</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="language">Lang</label>
+        <select id="language">
+          <option value="">All</option>
+          <option value="en">EN</option>
+          <option value="it">IT</option>
+          <option value="fr">FR</option>
+          <option value="el">EL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pageSize">Rows</label>
+        <select id="pageSize">
+          <option value="25" selected>25 / page</option>
+          <option value="50">50 / page</option>
+          <option value="100">100 / page</option>
+        </select>
+      </div>
+      <label class="check-inline">
+        <input id="includeUnknown" type="checkbox" checked />
+        Cap N/A
+      </label>
+    </div>
+
+    <div class="workspace">
+      <section class="table-pane">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:128px" data-sort="published_at_utc">Date</th>
+                <th data-sort="headline">Headlines</th>
+                <th style="width:86px" data-sort="ticker">Sym</th>
+                <th class="num" style="width:72px" data-sort="price_usd">Price</th>
+                <th class="num" style="width:82px" data-sort="market_cap_usd">MC</th>
+                <th class="num" style="width:74px" data-sort="volume">Vol</th>
+                <th class="num" style="width:74px" data-sort="shares_float">Shrs</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <div id="pageInfo">0 results</div>
+          <div class="pager-btns">
+            <button class="pg-btn" id="firstBtn">First</button>
+            <button class="pg-btn" id="prevBtn">&lt;</button>
+            <span id="pageNums" class="pager-btns"></span>
+            <button class="pg-btn" id="nextBtn">&gt;</button>
+            <button class="pg-btn" id="lastBtn">Last</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="drawer">
+        <div class="drawer-tabs">
+          <button class="tab-btn active" data-tab="news">News</button>
+          <button class="tab-btn" data-tab="past">Past News</button>
+          <button class="tab-btn" data-tab="orig">Original</button>
+        </div>
+        <div class="drawer-body" id="drawerBody">
+          <div class="empty">Select a headline to inspect the full text and snapshot.</div>
+        </div>
+      </aside>
     </div>
   </div>
 
   <script>
-    let allItems = [];
-    let currentFiltered = [];
-
-    const CAP_BUCKETS = {
-      all: { min: "", max: "" },
-      nano: { min: "0", max: "50" },
-      micro: { min: "50", max: "300" },
-      small: { min: "300", max: "2000" },
-      mid: { min: "2000", max: "10000" },
-      large: { min: "10000", max: "200000" },
-      mega: { min: "200000", max: "" },
+    const CAP_RANGES = {
+      all: [null, null],
+      nano: [0, 50e6],
+      micro: [50e6, 300e6],
+      small: [300e6, 2e9],
+      mid: [2e9, 10e9],
+      large: [10e9, 200e9],
+      mega: [200e9, null],
     };
+
+    const PRESET_KEYWORDS = {
+      all: null,
+      micro: null,
+      earnings: ["earnings", "results", "quarter", "q1", "q2", "q3", "q4", "revenue", "ebitda", "bilancio", "résultats"],
+      offerings: ["offering", "placement", "private placement", "financing", "warrant", "dilution", "shelf", "prospectus"],
+      ma: ["acquisition", "acquire", "merger", "buyout", "definitive agreement", "joint venture", "divest"],
+    };
+
+    let allItems = [];
+    let filtered = [];
+    let selectedId = null;
+    let activeTab = "news";
+    let activePreset = "all";
+    let sortKey = "published_at_utc";
+    let sortDir = -1;
+    let page = 1;
 
     const els = {
       status: document.getElementById("status"),
-      feed: document.getElementById("feed"),
+      tbody: document.getElementById("tbody"),
+      drawerBody: document.getElementById("drawerBody"),
+      symbol: document.getElementById("symbol"),
+      search: document.getElementById("search"),
+      capBucket: document.getElementById("capBucket"),
       country: document.getElementById("country"),
       language: document.getElementById("language"),
-      capBucket: document.getElementById("capBucket"),
-      minCap: document.getElementById("minCap"),
-      maxCap: document.getElementById("maxCap"),
-      search: document.getElementById("search"),
+      pageSize: document.getElementById("pageSize"),
       includeUnknown: document.getElementById("includeUnknown"),
+      pageInfo: document.getElementById("pageInfo"),
+      pageNums: document.getElementById("pageNums"),
+      firstBtn: document.getElementById("firstBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      lastBtn: document.getElementById("lastBtn"),
     };
 
-    function formatCap(usd) {
-      if (usd == null || Number.isNaN(usd)) return "Cap N/A";
-      if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
-      return `$${(usd / 1e6).toFixed(0)}M`;
+    function fmtCompact(n, prefix = "") {
+      if (n == null || Number.isNaN(Number(n))) return "—";
+      const v = Number(n);
+      const abs = Math.abs(v);
+      if (abs >= 1e9) return `${prefix}${(v / 1e9).toFixed(2)}B`;
+      if (abs >= 1e6) return `${prefix}${(v / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${prefix}${(v / 1e3).toFixed(1)}K`;
+      return `${prefix}${v.toFixed(v < 1 ? 3 : 2)}`;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleString(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
-    function openReader(item) {
-      document.getElementById("modalTitle").textContent = item.title_en || item.title || "Untitled";
-      document.getElementById("modalMeta").textContent =
-        `${item.country || ""} · ${item.source || ""} · ${new Date(item.published_at_utc).toLocaleString()}`;
-      document.getElementById("modalBody").textContent =
-        item.body_en || "Full article text could not be extracted from this source. Use the link below to open the original release.";
-      document.getElementById("modalLink").href = item.url || "#";
-      document.getElementById("readerModal").style.display = "block";
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function filterByCompany(query) {
-      els.search.value = query;
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function headlineOf(item) {
+      return item.title_en || item.title || "Untitled";
     }
 
-    function render() {
-      const country = els.country.value;
-      const language = els.language.value;
-      const minCap = els.minCap.value !== "" ? Number(els.minCap.value) * 1e6 : null;
-      const maxCap = els.maxCap.value !== "" ? Number(els.maxCap.value) * 1e6 : null;
-      const includeUnknown = els.includeUnknown.checked;
+    function applyFilters() {
+      const symQ = els.symbol.value.trim().toLowerCase();
       const q = els.search.value.trim().toLowerCase();
+      const country = els.country.value;
+      const lang = els.language.value;
+      const includeUnknown = els.includeUnknown.checked;
+      const [minCap, maxCap] = CAP_RANGES[els.capBucket.value] || [null, null];
+      const presetWords = PRESET_KEYWORDS[activePreset];
 
-      currentFiltered = allItems.filter((item) => {
+      filtered = allItems.filter((item) => {
         if (country && item.country !== country) return false;
-        if (language && item.language !== language) return false;
+        if (lang && item.language !== lang) return false;
+
+        if (symQ) {
+          const symHay = `${item.ticker ?? ""} ${item.company_name ?? ""}`.toLowerCase();
+          if (!symHay.includes(symQ)) return false;
+        }
 
         const cap = item.market_cap_usd;
-        if (cap == null || Number.isNaN(cap)) {
-          if (!includeUnknown && (minCap !== null || maxCap !== null)) return false;
+        if (cap == null || Number.isNaN(Number(cap))) {
+          if (!includeUnknown && (minCap !== null || maxCap !== null || activePreset === "micro")) return false;
         } else {
-          if (minCap !== null && cap < minCap) return false;
-          if (maxCap !== null && cap > maxCap) return false;
+          const c = Number(cap);
+          if (activePreset === "micro" && c >= 300e6) return false;
+          if (minCap !== null && c < minCap) return false;
+          if (maxCap !== null && c > maxCap) return false;
         }
 
-        if (q) {
-          const hay = `${item.ticker ?? ""} ${item.company_name ?? ""} ${item.title_en ?? ""} ${item.title ?? ""} ${item.source ?? ""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        const hay = `${headlineOf(item)} ${item.title ?? ""} ${item.body_en ?? ""} ${item.source ?? ""} ${item.ticker ?? ""} ${item.company_name ?? ""}`.toLowerCase();
+        if (presetWords && !presetWords.some((w) => hay.includes(w))) return false;
+        if (q && !hay.includes(q)) return false;
         return true;
       });
 
-      if (!currentFiltered.length) {
-        els.feed.innerHTML = `<div class="empty">No articles match the current filters.</div>`;
+      filtered.sort((a, b) => {
+        if (sortKey === "headline") return headlineOf(a).localeCompare(headlineOf(b)) * sortDir;
+        if (sortKey === "ticker") return String(a.ticker ?? "").localeCompare(String(b.ticker ?? "")) * sortDir;
+        if (sortKey === "published_at_utc") return (new Date(a.published_at_utc) - new Date(b.published_at_utc)) * sortDir;
+        const av = a[sortKey] ?? -Infinity;
+        const bv = b[sortKey] ?? -Infinity;
+        return (Number(av) - Number(bv)) * sortDir;
+      });
+
+      page = 1;
+      if (!filtered.some((x) => x.id === selectedId)) {
+        selectedId = filtered[0]?.id ?? null;
+      }
+      renderTable();
+      renderDrawer();
+    }
+
+    function renderTable() {
+      const size = Number(els.pageSize.value) || 25;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / size));
+      page = Math.min(page, totalPages);
+      const slice = filtered.slice((page - 1) * size, page * size);
+
+      if (!slice.length) {
+        els.tbody.innerHTML = `<tr><td colspan="7" class="empty">No matching headlines.</td></tr>`;
+      } else {
+        els.tbody.innerHTML = slice.map((item) => {
+          const active = item.id === selectedId ? "selected" : "";
+          return `
+            <tr class="${active}" data-id="${escapeHtml(item.id)}">
+              <td class="date-cell">${escapeHtml(fmtDate(item.published_at_utc))}</td>
+              <td>
+                <div class="headline-cell">${escapeHtml(headlineOf(item))}</div>
+                <div class="meta-line">${escapeHtml(item.country)} · ${escapeHtml(item.source)}${item.company_name ? ` · ${escapeHtml(item.company_name)}` : ""}</div>
+              </td>
+              <td>${item.ticker ? `<span class="sym-link">${escapeHtml(item.ticker)}</span>` : "—"}</td>
+              <td class="num">${item.price_usd != null ? fmtCompact(item.price_usd) : "—"}</td>
+              <td class="num">${fmtCompact(item.market_cap_usd, "$")}</td>
+              <td class="num">${fmtCompact(item.volume)}</td>
+              <td class="num">${fmtCompact(item.shares_float)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      els.tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          selectedId = tr.dataset.id;
+          renderTable();
+          renderDrawer();
+        });
+      });
+
+      els.pageInfo.textContent = `${filtered.length} items · Page ${page} of ${totalPages}`;
+      els.firstBtn.disabled = page <= 1;
+      els.prevBtn.disabled = page <= 1;
+      els.nextBtn.disabled = page >= totalPages;
+      els.lastBtn.disabled = page >= totalPages;
+
+      const start = Math.max(1, page - 2);
+      const end = Math.min(totalPages, start + 4);
+      let nums = "";
+      for (let p = start; p <= end; p++) {
+        nums += `<button class="pg-btn ${p === page ? "active" : ""}" data-pg="${p}">${p}</button>`;
+      }
+      els.pageNums.innerHTML = nums;
+      els.pageNums.querySelectorAll("[data-pg]").forEach((b) => {
+        b.addEventListener("click", () => { page = Number(b.dataset.pg); renderTable(); });
+      });
+    }
+
+    function renderDrawer() {
+      const item = allItems.find((x) => x.id === selectedId) || filtered[0];
+      if (!item) {
+        els.drawerBody.innerHTML = `<div class="empty">No headline selected.</div>`;
         return;
       }
 
-      els.feed.innerHTML = currentFiltered.map((item, idx) => {
-        const dt = new Date(item.published_at_utc).toLocaleString(undefined, {
-          dateStyle: "medium",
-          timeStyle: "short",
+      if (activeTab === "past") {
+        const key = (item.ticker || item.company_name || item.source || "").toLowerCase();
+        const matches = allItems.filter((x) => {
+          if (item.ticker) return (x.ticker || "").toLowerCase() === item.ticker.toLowerCase();
+          if (item.company_name) return (x.company_name || "").toLowerCase() === item.company_name.toLowerCase();
+          return (x.source || "").toLowerCase() === key;
         });
-        const headline = item.title_en || item.title || "Untitled";
-        const companyLabel = [item.ticker, item.company_name].filter(Boolean).join(" · ") || "Unmapped";
-        const marketLabel = item.exchange ? `${item.country} · ${item.exchange}` : item.country;
-        const companyQuery = item.ticker || item.company_name || "";
-
-        return `
-          <article class="item">
-            <div class="badges">
-              <span class="badge">${escapeHtml(marketLabel)}</span>
-              <span class="badge">${escapeHtml(companyLabel)}</span>
-              <span class="badge">${formatCap(item.market_cap_usd)}</span>
-              <span class="badge">${escapeHtml((item.language || "").toUpperCase())}</span>
-              <span class="badge">${escapeHtml(item.source)}</span>
-              <span class="badge">${escapeHtml(dt)}</span>
+        els.drawerBody.innerHTML = `
+          <h2 class="drawer-title">Past News · ${escapeHtml(item.ticker || item.company_name || item.source)}</h2>
+          ${matches.map((m) => `
+            <div class="past-item" data-pick="${escapeHtml(m.id)}">
+              <div class="past-t">${escapeHtml(headlineOf(m))}</div>
+              <div class="past-d">${escapeHtml(fmtDate(m.published_at_utc))} · ${escapeHtml(m.source)}</div>
             </div>
-            <a class="headline" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headline)}</a>
-            ${item.title && item.title_en && item.title !== item.title_en ? `<p class="orig-title">${escapeHtml(item.title)}</p>` : ""}
-            <div class="actions">
-              <button class="btn" type="button" data-read-idx="${idx}">Read article</button>
-              ${companyQuery ? `<button class="btn" type="button" data-company="${escapeHtml(companyQuery)}">Past news</button>` : ""}
-            </div>
-          </article>
+          `).join("") || `<div class="empty">No prior items in feed.</div>`}
         `;
-      }).join("");
-
-      els.feed.querySelectorAll("[data-read-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = currentFiltered[Number(btn.dataset.readIdx)];
-          if (item) openReader(item);
+        els.drawerBody.querySelectorAll("[data-pick]").forEach((el) => {
+          el.addEventListener("click", () => {
+            selectedId = el.dataset.pick;
+            activeTab = "news";
+            syncTabs();
+            renderTable();
+            renderDrawer();
+          });
         });
-      });
+        return;
+      }
 
-      els.feed.querySelectorAll("[data-company]").forEach((btn) => {
-        btn.addEventListener("click", () => filterByCompany(btn.dataset.company));
-      });
+      if (activeTab === "orig") {
+        els.drawerBody.innerHTML = `
+          <h2 class="drawer-title">${escapeHtml(item.title || headlineOf(item))}</h2>
+          <div class="drawer-meta">${escapeHtml(item.country)} · ${(item.language || "").toUpperCase()} · ${escapeHtml(item.source)}</div>
+          <div class="drawer-actions">
+            <a class="action-link primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open original article →</a>
+          </div>
+        `;
+        return;
+      }
+
+      els.drawerBody.innerHTML = `
+        <h2 class="drawer-title">${escapeHtml(headlineOf(item))}</h2>
+        <div class="snap-grid">
+          <div><div class="snap-k">Symbol</div><div class="snap-v">${escapeHtml(item.ticker || "—")}</div></div>
+          <div><div class="snap-k">Price</div><div class="snap-v">${item.price_usd != null ? fmtCompact(item.price_usd) : "—"}</div></div>
+          <div><div class="snap-k">MC</div><div class="snap-v">${fmtCompact(item.market_cap_usd, "$")}</div></div>
+          <div><div class="snap-k">Volume</div><div class="snap-v">${fmtCompact(item.volume)}</div></div>
+        </div>
+        <div class="drawer-meta">${escapeHtml(fmtDate(item.published_at_utc))} · ${escapeHtml(item.country)} · ${escapeHtml(item.source)}</div>
+        <div class="drawer-text">${escapeHtml(item.body_en || "Full article text could not be extracted for this item. Open the original release below.")}</div>
+        <div class="drawer-actions">
+          <a class="action-link primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open original article →</a>
+          ${(item.ticker || item.company_name) ? `<button class="action-link" id="filterSymBtn" type="button">Filter ${escapeHtml(item.ticker || item.company_name)}</button>` : ""}
+        </div>
+      `;
+
+      const filterSymBtn = document.getElementById("filterSymBtn");
+      if (filterSymBtn) {
+        filterSymBtn.addEventListener("click", () => {
+          els.symbol.value = item.ticker || item.company_name;
+          applyFilters();
+        });
+      }
     }
+
+    function syncTabs() {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === activeTab));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => { activeTab = b.dataset.tab; syncTabs(); renderDrawer(); });
+    });
+
+    document.querySelectorAll("#presets .pill").forEach((p) => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#presets .pill").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+        activePreset = p.dataset.preset;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll("thead th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = key === "headline" || key === "ticker" ? 1 : -1; }
+        applyFilters();
+      });
+    });
+
+    [els.symbol, els.search, els.capBucket, els.country, els.language, els.pageSize, els.includeUnknown].forEach((el) => {
+      el.addEventListener("input", applyFilters);
+      el.addEventListener("change", applyFilters);
+    });
+
+    els.firstBtn.addEventListener("click", () => { page = 1; renderTable(); });
+    els.prevBtn.addEventListener("click", () => { page = Math.max(1, page - 1); renderTable(); });
+    els.nextBtn.addEventListener("click", () => { page += 1; renderTable(); });
+    els.lastBtn.addEventListener("click", () => {
+      const size = Number(els.pageSize.value) || 25;
+      page = Math.max(1, Math.ceil(filtered.length / size));
+      renderTable();
+    });
 
     async function load() {
       try {
@@ -297,41 +538,13 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         allItems = Array.isArray(data.items) ? data.items : [];
-        els.status.textContent = `${allItems.length} items · Updated ${new Date(data.generated_at_utc).toLocaleString()}`;
-        render();
+        els.status.textContent = `${allItems.length} items · Updated ${fmtDate(data.generated_at_utc)}`;
+        applyFilters();
       } catch (err) {
         els.status.textContent = "Failed to load feed.json";
-        els.feed.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+        els.tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(err.message)}</td></tr>`;
       }
     }
-
-    els.capBucket.addEventListener("change", () => {
-      const range = CAP_BUCKETS[els.capBucket.value];
-      if (range) {
-        els.minCap.value = range.min;
-        els.maxCap.value = range.max;
-      }
-      render();
-    });
-
-    [els.minCap, els.maxCap].forEach((input) => {
-      input.addEventListener("input", () => {
-        els.capBucket.value = "custom";
-        render();
-      });
-    });
-
-    [els.country, els.language, els.search, els.includeUnknown].forEach((el) => {
-      el.addEventListener("input", render);
-      el.addEventListener("change", render);
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("readerModal").style.display = "none";
-    });
-    document.getElementById("readerModal").addEventListener("click", (e) => {
-      if (e.target.id === "readerModal") e.currentTarget.style.display = "none";
-    });
 
     load();
   </script>

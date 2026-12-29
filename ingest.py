@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 
@@ -37,14 +38,27 @@ EXCHANGE_SUFFIX = {
     "NYSE": "",
     "NYSEAMERICAN": "",
     "AMEX": "",
+    "OTC": "",
+    "OTCQX": "",
+    "OTCQB": "",
+    "OT Pink": "",
 }
 
 TICKER_RE = re.compile(
-    r"(?:\b(BIT|MIL|XMIL|EPA|PAR|XPAR|ATH|ATHEX|TSXV|TSX|TSE|CVE|CSE|NASDAQ|NYSE|AMEX|NYSEAMERICAN)\s*:\s*([A-Z0-9.\-]{1,8})\b)"
+    r"(?:\b(BIT|MIL|XMIL|EPA|PAR|XPAR|ATH|ATHEX|TSXV|TSX|TSE|CVE|CSE|NASDAQ|NYSE|AMEX|NYSEAMERICAN|OTCQX|OTCQB|OTC)\s*[:\-]\s*([A-Z0-9.\-]{1,8})\b)"
     r"|(?:\$([A-Z]{1,5})\b)"
 )
 
 FX_TO_USD = {"USD": 1.0, "EUR": 1.08, "CAD": 0.72, "GBP": 1.27}
+
+HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/rss+xml, application/xml, application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def utc_now_iso() -> str:
@@ -141,8 +155,10 @@ def fetch_article_body_en(url: str, lang: str) -> str | None:
         return None
 
 
-def extract_yf_symbol(title: str, country: str) -> tuple[str | None, str | None]:
-    m = TICKER_RE.search(title)
+def extract_yf_symbol(text: str, country: str) -> tuple[str | None, str | None]:
+    if not text:
+        return None, None
+    m = TICKER_RE.search(text.upper())
     if not m:
         return None, None
 
@@ -220,41 +236,100 @@ def lookup_quote_snapshot(
         (yf_symbol, company_name, cap_usd, price_usd, volume, shares_float, utc_now_iso()),
     )
     db.commit()
-    time.sleep(0.3)
+    time.sleep(0.35)
     return company_name, cap_usd, price_usd, volume, shares_float
+
+
+def fetch_google_rss_with_retry(url: str, label: str, max_retries: int = 2) -> ET.Element | None:
+    delay = 4.0
+    for attempt in range(max_retries + 1):
+        req = Request(url, headers=HTTP_HEADERS)
+        try:
+            with urlopen(req, timeout=15) as resp:
+                return ET.fromstring(resp.read())
+        except HTTPError as exc:
+            if exc.code == 429 and attempt < max_retries:
+                print(f"[warn] {label} rate-limited (429), retrying in {delay:.0f}s...")
+                time.sleep(delay)
+                delay *= 2
+                continue
+            print(f"[warn] {label} feed failed: {exc}")
+            return None
+        except Exception as exc:
+            print(f"[warn] {label} feed failed: {exc}")
+            return None
+    return None
 
 
 def fetch_otc_news(limit: int = 30) -> list[dict]:
     url = f"https://backend.otcmarkets.com/otcapi/company/dns/news?page=1&pageSize={limit}"
-    req = Request(url, headers={"User-Agent": "Mozilla/5.0 (EU-InfoArb)", "Accept": "application/json"})
+    req = Request(url, headers={**HTTP_HEADERS, "Referer": "https://www.otcmarkets.com/"})
     items: list[dict] = []
     try:
         with urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+        records = data.get("records") if isinstance(data, dict) else []
+        for rec in records or []:
+            sym = (rec.get("symbol") or "").strip().upper()
+            title = (rec.get("title") or rec.get("headline") or "").strip()
+            link = (rec.get("url") or "").strip()
+            if link and link.startswith("/"):
+                link = f"https://www.otcmarkets.com{link}"
+            if not title or not link:
+                continue
+
+            pub_raw = rec.get("releaseDate")
+            try:
+                published_at = (
+                    datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00"))
+                    .astimezone(timezone.utc)
+                    .replace(microsecond=0)
+                    .isoformat()
+                    if pub_raw
+                    else utc_now_iso()
+                )
+            except Exception:
+                published_at = utc_now_iso()
+
+            items.append(
+                {
+                    "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:16],
+                    "country": "US",
+                    "language": "en",
+                    "source": "OTC Markets",
+                    "title": title,
+                    "url": link,
+                    "published_at_utc": published_at,
+                    "fetched_at_utc": utc_now_iso(),
+                    "ticker": sym or None,
+                    "company_name": rec.get("companyName") or None,
+                    "market_cap_usd": None,
+                }
+            )
+        return items
     except Exception as exc:
         print(f"[warn] OTC Markets backend fetch failed: {exc}")
+
+    # Zero-cost fallback when runner IP gets 403
+    q = 'site:otcmarkets.com/stock/ (news OR release OR filing OR reports)'
+    rss_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en&gl=US&ceid=US:en"
+    root = fetch_google_rss_with_retry(rss_url, "OTC-Fallback")
+    if root is None:
         return items
 
-    records = data.get("records") if isinstance(data, dict) else []
-    for rec in records or []:
-        sym = (rec.get("symbol") or "").strip().upper()
-        title = (rec.get("title") or rec.get("headline") or "").strip()
-        link = (rec.get("url") or "").strip()
-        if link and link.startswith("/"):
-            link = f"https://www.otcmarkets.com{link}"
+    for entry in root.findall("./channel/item")[:limit]:
+        title = (entry.findtext("title") or "").strip()
+        link = (entry.findtext("link") or "").strip()
+        pub_raw = (entry.findtext("pubDate") or "").strip()
         if not title or not link:
             continue
 
-        pub_raw = rec.get("releaseDate")
+        m = re.search(r"otcmarkets\.com/stock/([A-Z0-9.\-]{1,8})", link, re.I)
+        sym = m.group(1).upper() if m else None
+
         try:
-            published_at = (
-                datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00"))
-                .astimezone(timezone.utc)
-                .replace(microsecond=0)
-                .isoformat()
-                if pub_raw
-                else utc_now_iso()
-            )
+            pub_utc = parsedate_to_datetime(pub_raw).astimezone(timezone.utc)
+            published_at = pub_utc.replace(microsecond=0).isoformat()
         except Exception:
             published_at = utc_now_iso()
 
@@ -263,13 +338,13 @@ def fetch_otc_news(limit: int = 30) -> list[dict]:
                 "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:16],
                 "country": "US",
                 "language": "en",
-                "source": "OTC Markets",
+                "source": "OTC Markets (RSS)",
                 "title": title,
                 "url": link,
                 "published_at_utc": published_at,
                 "fetched_at_utc": utc_now_iso(),
-                "ticker": sym or None,
-                "company_name": rec.get("companyName") or None,
+                "ticker": sym,
+                "company_name": None,
                 "market_cap_usd": None,
             }
         )
@@ -277,18 +352,18 @@ def fetch_otc_news(limit: int = 30) -> list[dict]:
 
 
 class MultiCountryFirehoseFetcher:
-    def __init__(self, max_items_per_query: int = 25) -> None:
+    def __init__(self, max_items_per_query: int = 20) -> None:
         self.max_items = max_items_per_query
         self.feeds: list[tuple[str, str, str, str, str, str]] = [
             ("IT", "it", "it", "IT", "IT:it", "site:emarketstorage.it OR site:1info.it"),
-            ("IT", "it", "it", "IT", "IT:it", "(site:teleborsa.it OR site:borsaitaliana.it) (risultati OR trimestre OR bilancio OR utile OR ricavi OR dividendo)"),
+            ("IT", "it", "it", "IT", "IT:it", "(site:teleborsa.it OR site:borsaitaliana.it) (risultati OR trimestre OR bilancio OR utile OR ricavi)"),
             ("FR", "fr", "fr", "FR", "FR:fr", "site:info-financiere.gouv.fr OR site:actusnews.com"),
-            ("FR", "fr", "fr", "FR", "FR:fr", "site:globenewswire.com (Euronext Paris OR Euronext Growth) (résultats OR chiffre d'affaires OR communiqué)"),
-            ("GR", "el", "el", "GR", "GR:el", 'site:athexgroup.gr OR "ATHEX" (αποτελέσματα OR ανακοίνωση OR earnings)'),
-            ("GR", "en", "en", "US", "US:en", 'site:athexgroup.gr OR "Athens Exchange" (results OR announcement OR acquisition)'),
-            ("CA", "en", "en", "CA", "CA:en", "site:newsfilecorp.com (results OR earnings OR financial OR announces OR acquisition)"),
-            ("CA", "en", "en", "CA", "CA:en", "site:globenewswire.com (TSX OR TSXV OR CSE) (earnings OR results OR financial)"),
-            ("US", "en", "en", "US", "US:en", '(site:globenewswire.com OR site:businesswire.com OR site:prnewswire.com) ("reports" OR "announces") (results OR earnings OR quarter)'),
+            ("FR", "fr", "fr", "FR", "FR:fr", "site:globenewswire.com (Euronext Paris OR Euronext Growth) (résultats OR communiqué)"),
+            ("GR", "el", "el", "GR", "GR:el", 'site:athexgroup.gr OR "ATHEX" (αποτελέσματα OR ανακοίνωση)'),
+            ("GR", "en", "en", "US", "US:en", 'site:athexgroup.gr OR "Athens Exchange" (results OR announcement)'),
+            ("CA", "en", "en", "CA", "CA:en", "site:newsfilecorp.com (results OR earnings OR announces OR acquisition)"),
+            ("CA", "en", "en", "CA", "CA:en", "site:globenewswire.com (TSX OR TSXV OR CSE) (earnings OR results)"),
+            ("US", "en", "en", "US", "US:en", '(site:globenewswire.com OR site:businesswire.com) ("NASDAQ:" OR "NYSE:" OR "OTCQB:" OR "OTCQX:") (results OR offering OR acquisition)'),
         ]
 
     def fetch_all(self) -> list[dict]:
@@ -297,12 +372,9 @@ class MultiCountryFirehoseFetcher:
 
         for country, lang, hl, gl, ceid, q in self.feeds:
             url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl}&gl={gl}&ceid={ceid}"
-            req = Request(url, headers={"User-Agent": "Mozilla/5.0 (EU-InfoArb)"})
-            try:
-                with urlopen(req, timeout=15) as resp:
-                    root = ET.fromstring(resp.read())
-            except Exception as exc:
-                print(f"[warn] {country} feed failed: {exc}")
+            root = fetch_google_rss_with_retry(url, country)
+            if root is None:
+                time.sleep(5.0)
                 continue
 
             for entry in root.findall("./channel/item")[: self.max_items]:
@@ -336,7 +408,7 @@ class MultiCountryFirehoseFetcher:
                         "market_cap_usd": None,
                     }
                 )
-            time.sleep(2.0)
+            time.sleep(4.5)
 
         return items
 
@@ -347,11 +419,16 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
         if db.execute("SELECT 1 FROM articles WHERE url = ?", (item["url"],)).fetchone():
             continue
 
+        title_en = translate_to_english(item["title"], item["language"])
+        body_en = fetch_article_body_en(item["url"], item["language"])
+
         if item.get("ticker"):
             disp_ticker = item["ticker"]
             yf_symbol = item["ticker"]
         else:
             disp_ticker, yf_symbol = extract_yf_symbol(item["title"], item["country"])
+            if not yf_symbol and body_en:
+                disp_ticker, yf_symbol = extract_yf_symbol(body_en[:1500], item["country"])
 
         company_name = item.get("company_name")
         cap_usd = item.get("market_cap_usd")
@@ -363,9 +440,6 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
             looked_up_name, looked_up_cap, price_usd, volume, shares_float = lookup_quote_snapshot(db, yf_symbol)
             company_name = company_name or looked_up_name
             cap_usd = looked_up_cap if looked_up_cap is not None else cap_usd
-
-        title_en = translate_to_english(item["title"], item["language"])
-        body_en = fetch_article_body_en(item["url"], item["language"])
 
         cur = db.execute(
             """

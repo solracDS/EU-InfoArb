@@ -24,42 +24,6 @@ jobs:
       - name: Run ingestion and export feed.json
         run: |
           python ingest.py
-          python -c "
-          import json, sqlite3
-          from datetime import datetime, timezone
-          from pathlib import Path
-
-          conn = sqlite3.connect('market_news.db')
-          conn.row_factory = sqlite3.Row
-          rows = conn.execute('''
-              SELECT
-                  a.title,
-                  a.canonical_url AS url,
-                  a.source,
-                  a.language,
-                  a.summary,
-                  a.published_at_utc,
-                  c.isin,
-                  c.ticker,
-                  c.exchange,
-                  c.country,
-                  c.name AS company_name,
-                  c.market_cap_usd
-              FROM articles a
-              JOIN company_news cn ON cn.article_id = a.id
-              JOIN companies c ON c.isin = cn.isin
-              WHERE c.country IN ('FR', 'IT')
-              ORDER BY a.published_at_utc DESC
-              LIMIT 1000
-          ''').fetchall()
-
-          out = {
-              'generated_at_utc': datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-              'items': [dict(r) for r in rows],
-          }
-          Path('docs').mkdir(exist_ok=True)
-          Path('docs/feed.json').write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
-          "
 
       - name: Commit updated database and feed
         run: |

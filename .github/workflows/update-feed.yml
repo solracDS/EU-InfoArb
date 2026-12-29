@@ -22,7 +22,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: pip install yfinance
+        run: pip install yfinance deep-translator trafilatura
       
       - name: Run ingestion and export feed.json
         run: |

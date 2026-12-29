@@ -63,7 +63,7 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             source TEXT NOT NULL,
             title TEXT NOT NULL,
             title_en TEXT,
-            body_en TEXT
+            body_en TEXT,
             url TEXT NOT NULL UNIQUE,
             published_at_utc TEXT NOT NULL,
             fetched_at_utc TEXT NOT NULL,

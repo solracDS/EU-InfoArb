@@ -336,8 +336,8 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
     out_path.parent.mkdir(parents=True, exist_ok=True)
     rows = db.execute(
         """
-        SELECT id, country, language, source, title_en, url,
-               published_at_utc, ticker, company_name, market_cap_usd, body_en
+        SELECT id, country, language, source, title, title_en, body_en, url,
+               published_at_utc, ticker, company_name, market_cap_usd
         FROM articles
         ORDER BY published_at_utc DESC
         LIMIT ?
@@ -354,13 +354,14 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
                 "country": r[1],
                 "language": r[2],
                 "source": r[3],
-                "title_en": r[4],
-                "url": r[5],
-                "published_at_utc": r[6],
-                "ticker": r[7],
-                "company_name": r[8],
-                "market_cap_usd": r[9],
-                "body_en": r[10],
+                "title": r[4],
+                "title_en": r[5],
+                "body_en": r[6],
+                "url": r[7],
+                "published_at_utc": r[8],
+                "ticker": r[9],
+                "company_name": r[10],
+                "market_cap_usd": r[11],
             }
             for r in rows
         ],

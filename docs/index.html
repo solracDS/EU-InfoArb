@@ -35,8 +35,17 @@
       border-radius: 8px;
       padding: 0.9rem;
       margin-bottom: 1.25rem;
+      align-items: end;
     }
     label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); }
+    label.check {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      padding-bottom: 0.45rem;
+      cursor: pointer;
+    }
     input, select {
       background: var(--bg);
       color: var(--text);
@@ -107,6 +116,19 @@
         </select>
       </label>
       <label>
+        Market Cap Bucket
+        <select id="capBucket">
+          <option value="all">All Caps</option>
+          <option value="nano">Nano-cap ($0 – $50M)</option>
+          <option value="micro">Micro-cap ($50M – $300M)</option>
+          <option value="small">Small-cap ($300M – $2B)</option>
+          <option value="mid">Mid-cap ($2B – $10B)</option>
+          <option value="large">Large-cap ($10B – $200B)</option>
+          <option value="mega">Mega-cap ($200B+)</option>
+          <option value="custom">Custom range</option>
+        </select>
+      </label>
+      <label>
         Min Cap (USD $M)
         <input id="minCap" type="number" min="0" step="10" placeholder="e.g. 50" />
       </label>
@@ -117,6 +139,10 @@
       <label>
         Search
         <input id="search" type="search" placeholder="Ticker, company, headline..." />
+      </label>
+      <label class="check">
+        <input id="includeUnknown" type="checkbox" checked />
+        Include unknown cap (Cap N/A)
       </label>
     </section>
 
@@ -139,14 +165,26 @@
     let allItems = [];
     let currentFiltered = [];
 
+    const CAP_BUCKETS = {
+      all: { min: "", max: "" },
+      nano: { min: "0", max: "50" },
+      micro: { min: "50", max: "300" },
+      small: { min: "300", max: "2000" },
+      mid: { min: "2000", max: "10000" },
+      large: { min: "10000", max: "200000" },
+      mega: { min: "200000", max: "" },
+    };
+
     const els = {
       status: document.getElementById("status"),
       feed: document.getElementById("feed"),
       country: document.getElementById("country"),
       language: document.getElementById("language"),
+      capBucket: document.getElementById("capBucket"),
       minCap: document.getElementById("minCap"),
       maxCap: document.getElementById("maxCap"),
       search: document.getElementById("search"),
+      includeUnknown: document.getElementById("includeUnknown"),
     };
 
     function formatCap(usd) {
@@ -182,15 +220,23 @@
     function render() {
       const country = els.country.value;
       const language = els.language.value;
-      const minCap = els.minCap.value ? Number(els.minCap.value) * 1e6 : null;
-      const maxCap = els.maxCap.value ? Number(els.maxCap.value) * 1e6 : null;
+      const minCap = els.minCap.value !== "" ? Number(els.minCap.value) * 1e6 : null;
+      const maxCap = els.maxCap.value !== "" ? Number(els.maxCap.value) * 1e6 : null;
+      const includeUnknown = els.includeUnknown.checked;
       const q = els.search.value.trim().toLowerCase();
 
       currentFiltered = allItems.filter((item) => {
         if (country && item.country !== country) return false;
         if (language && item.language !== language) return false;
-        if (minCap !== null && (item.market_cap_usd ?? -1) < minCap) return false;
-        if (maxCap !== null && (item.market_cap_usd ?? Infinity) > maxCap) return false;
+
+        const cap = item.market_cap_usd;
+        if (cap == null || Number.isNaN(cap)) {
+          if (!includeUnknown && (minCap !== null || maxCap !== null)) return false;
+        } else {
+          if (minCap !== null && cap < minCap) return false;
+          if (maxCap !== null && cap > maxCap) return false;
+        }
+
         if (q) {
           const hay = `${item.ticker ?? ""} ${item.company_name ?? ""} ${item.title_en ?? ""} ${item.title ?? ""} ${item.source ?? ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -259,18 +305,32 @@
       }
     }
 
+    els.capBucket.addEventListener("change", () => {
+      const range = CAP_BUCKETS[els.capBucket.value];
+      if (range) {
+        els.minCap.value = range.min;
+        els.maxCap.value = range.max;
+      }
+      render();
+    });
+
+    [els.minCap, els.maxCap].forEach((input) => {
+      input.addEventListener("input", () => {
+        els.capBucket.value = "custom";
+        render();
+      });
+    });
+
+    [els.country, els.language, els.search, els.includeUnknown].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
     document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("readerModal").style.display = "none";
     });
     document.getElementById("readerModal").addEventListener("click", (e) => {
       if (e.target.id === "readerModal") e.currentTarget.style.display = "none";
-    });
-
-    Object.values(els).forEach((el) => {
-      if (el.tagName === "INPUT" || el.tagName === "SELECT") {
-        el.addEventListener("input", render);
-        el.addEventListener("change", render);
-      }
     });
 
     load();

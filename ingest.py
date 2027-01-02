@@ -85,6 +85,13 @@ FX_TO_USD = {
     "SEK": 0.095,
 }
 
+EU_KNOWN_TICKERS: dict[str, tuple[str, str]] = {
+    # Add high-signal EU micro/small-caps as you spot them in logs
+    "LEONARDO": ("LDO.MI", "IT"),
+    "FINCANTIERI": ("FCT.MI", "IT"),
+    "EVOLUTION": ("EVO.ST", "SE"),
+}
+
 EXCH_KEYS = "|".join(sorted((re.escape(k) for k in EXCHANGE_SUFFIX), key=len, reverse=True))
 TICKER_RE = re.compile(
     rf"(?:\b({EXCH_KEYS})\s*[:\-]\s*([A-Z0-9.\-]{{1,8}})\b)"
@@ -203,6 +210,14 @@ def extract_ticker_info(text: str, fallback_country: str = "US") -> tuple[str | 
     yf_symbol = f"{sym_u}{suffix}"
     country = EXCHANGE_COUNTRY.get(exch_u, fallback_country)
     return yf_symbol, yf_symbol, country
+
+
+def resolve_eu_fallback(title: str, country: str) -> tuple[str | None, str | None]:
+    upper = (title or "").upper()
+    for needle, (yf_sym, mapped_country) in EU_KNOWN_TICKERS.items():
+        if needle in upper and (country in ("IT", "FR", "GR", "SE") or mapped_country == country):
+            return yf_sym, yf_sym
+    return None, None
 
 
 def lookup_quote_snapshot(
@@ -347,7 +362,6 @@ def fetch_rss(url: str, source_name: str, country: str = "US", lang: str = "auto
     if root is None:
         return items
 
-    # Take every item the feed returns (no artificial cap)
     for entry in root.findall("./channel/item"):
         title = (entry.findtext("title") or "").strip()
         link = (entry.findtext("link") or "").strip()
@@ -404,12 +418,23 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
             ticker, yf_symbol, country = extract_ticker_info(item["title"], country)
         if not ticker and raw_body:
             ticker, yf_symbol, country = extract_ticker_info(raw_body[:2000], country)
+        if not ticker and country in ("IT", "FR", "GR", "SE"):
+            ticker, yf_symbol = resolve_eu_fallback(item["title"], country)
 
-        if not ticker or not yf_symbol:
+        # Keep EU items even without a verified ticker so they aren't silently wiped;
+        # keep US/OTC/CA strict if you only want quote-backed rows there.
+        if country not in ("IT", "FR", "GR", "SE") and (not ticker or not yf_symbol):
             continue
 
-        company_name, cap_usd, price_usd, volume, shares_float = lookup_quote_snapshot(db, yf_symbol)
-        company_name = item.get("company_name") or company_name
+        company_name = item.get("company_name")
+        cap_usd = None
+        price_usd = None
+        volume = None
+        shares_float = None
+
+        if yf_symbol:
+            looked_name, cap_usd, price_usd, volume, shares_float = lookup_quote_snapshot(db, yf_symbol)
+            company_name = company_name or looked_name
 
         lang = item["language"]
         title_en = translate_to_english(item["title"], lang)
@@ -450,42 +475,67 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
 
 def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int | None = None) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    sql = """
-        SELECT id, country, language, source, title, title_en, body_en, url,
-               published_at_utc, ticker, company_name, market_cap_usd,
-               price_usd, volume, shares_float
-        FROM articles
-        WHERE ticker IS NOT NULL AND ticker != ''
-        ORDER BY published_at_utc DESC
-    """
-    if limit is not None:
-        rows = db.execute(sql + " LIMIT ?", (limit,)).fetchall()
+    has_signals = (
+        db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='signals'"
+        ).fetchone()
+        is not None
+    )
+
+    if has_signals:
+        sql = """
+            SELECT a.id, a.country, a.language, a.source, a.title, a.title_en, a.body_en, a.url,
+                   a.published_at_utc, a.ticker, a.company_name, a.market_cap_usd,
+                   a.price_usd, a.volume, a.shares_float,
+                   s.signal_tier, s.catalyst_score, s.catalyst_type, s.ret_1d_pct, s.signal_reasons_json
+            FROM articles a
+            LEFT JOIN signals s ON s.article_id = a.id
+            WHERE (a.ticker IS NOT NULL AND a.ticker != '') OR a.country IN ('IT', 'FR', 'GR', 'SE')
+            ORDER BY a.published_at_utc DESC
+        """
     else:
-        rows = db.execute(sql).fetchall()
+        sql = """
+            SELECT id, country, language, source, title, title_en, body_en, url,
+                   published_at_utc, ticker, company_name, market_cap_usd,
+                   price_usd, volume, shares_float
+            FROM articles
+            WHERE (ticker IS NOT NULL AND ticker != '') OR country IN ('IT', 'FR', 'GR', 'SE')
+            ORDER BY published_at_utc DESC
+        """
+
+    rows = db.execute(sql + (" LIMIT ?" if limit is not None else ""), (limit,) if limit is not None else ()).fetchall()
+
+    items = []
+    for r in rows:
+        item = {
+            "id": r[0],
+            "country": r[1],
+            "language": r[2],
+            "source": r[3],
+            "title": r[4],
+            "title_en": r[5],
+            "body_en": r[6],
+            "url": r[7],
+            "published_at_utc": r[8],
+            "ticker": r[9],
+            "company_name": r[10],
+            "market_cap_usd": r[11],
+            "price_usd": r[12],
+            "volume": r[13],
+            "shares_float": r[14],
+        }
+        if has_signals:
+            item["signal_tier"] = r[15] or "NONE"
+            item["signal_score"] = r[16] or 0
+            item["catalyst_type"] = r[17] or "GENERAL"
+            item["ret_1d_pct"] = r[18]
+            item["signal_reasons"] = json.loads(r[19] or "[]")
+        items.append(item)
 
     payload = {
         "generated_at_utc": utc_now_iso(),
-        "count": len(rows),
-        "items": [
-            {
-                "id": r[0],
-                "country": r[1],
-                "language": r[2],
-                "source": r[3],
-                "title": r[4],
-                "title_en": r[5],
-                "body_en": r[6],
-                "url": r[7],
-                "published_at_utc": r[8],
-                "ticker": r[9],
-                "company_name": r[10],
-                "market_cap_usd": r[11],
-                "price_usd": r[12],
-                "volume": r[13],
-                "shares_float": r[14],
-            }
-            for r in rows
-        ],
+        "count": len(items),
+        "items": items,
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -493,9 +543,14 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int | None =
 if __name__ == "__main__":
     db = init_db(DB_PATH)
     items: list[dict] = []
+    source_counts: list[tuple[str, int]] = []
+
+    def collect(name: str, batch: list[dict]) -> None:
+        source_counts.append((name, len(batch)))
+        items.extend(batch)
 
     # 1) Direct OTC Markets backend (when reachable)
-    items.extend(fetch_otc_backend(limit=100))
+    collect("OTC_Backend", fetch_otc_backend(limit=100))
 
     # 2) Direct wire RSS feeds (US / OTC / CA / EU) — zero Google redirect wrappers
     direct_feeds = [
@@ -522,22 +577,29 @@ if __name__ == "__main__":
         ("https://www.actusnews.com/en/rss", "Actusnews (FR)", "FR", "auto"),
     ]
     for url, name, country, lang in direct_feeds:
-        items.extend(fetch_rss(url, name, country=country, lang=lang))
+        collect(name, fetch_rss(url, name, country=country, lang=lang))
         time.sleep(1.5)
 
     # 3) Targeted regional feeds (Italy, Greece, Sweden, France) via Google News RSS
     eu_queries = [
-        ("IT", "it", "it", "IT", "IT:it", '(BIT: OR MIL: OR EGM:) OR site:emarketstorage.it OR site:1info.it'),
+        ("IT", "it", "it", "IT", "IT:it", "(BIT: OR MIL: OR EGM:) OR site:emarketstorage.it OR site:1info.it"),
         ("FR", "fr", "fr", "FR", "FR:fr", '(EPA: OR "Euronext Paris" OR "Euronext Growth") OR site:info-financiere.gouv.fr'),
-        ("GR", "el", "el", "GR", "GR:el", '(ATHEX: OR ATH:) OR site:athexgroup.gr'),
+        ("GR", "el", "el", "GR", "GR:el", "(ATHEX: OR ATH:) OR site:athexgroup.gr"),
         ("SE", "sv", "sv", "SE", "SE:sv", '(STO: OR "First North" OR NGM:) OR site:mfn.se'),
     ]
     for country, lang, hl, gl, ceid, q in eu_queries:
         rss_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl}&gl={gl}&ceid={ceid}"
-        items.extend(fetch_rss(rss_url, f"{country} Wire", country=country, lang=lang))
+        collect(f"{country}_RSS", fetch_rss(rss_url, f"{country} Wire", country=country, lang=lang))
         time.sleep(2.5)
 
     new_count = store_and_enrich(db, items)
-    export_feed_json(db, FEED_PATH, limit=None)  # No limit — full historical archive
-    total_db = db.execute("SELECT COUNT(*) FROM articles WHERE ticker IS NOT NULL AND ticker != ''").fetchone()[0]
+    export_feed_json(db, FEED_PATH, limit=None)
+
+    by_country = db.execute(
+        "SELECT country, COUNT(*) FROM articles GROUP BY country ORDER BY COUNT(*) DESC"
+    ).fetchall()
+    total_db = db.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
+
+    print("Source counts:", source_counts)
+    print("DB counts by country:", by_country)
     print(f"Fetched: {len(items)} | New inserted: {new_count} | Total archive: {total_db} | Exported to {FEED_PATH}")

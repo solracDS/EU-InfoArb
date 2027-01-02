@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 import trafilatura
 import yfinance as yf
+from deep_translator import GoogleTranslator
 
 DB_PATH = Path("market_news.db")
 FEED_PATH = Path("docs/feed.json")
@@ -28,9 +29,69 @@ HTTP_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# Match OTC/US ticker patterns like (OTCQB: ABCD), (OTCQX: WXYZ), OTC: EFGH, (PINKSHEETS: IJKL)
-OTC_TICKER_RE = re.compile(
-    r"\b(?:OTCQX|OTCQB|OTCID|OTC|PINKSHEETS|PINK)\s*[:\-]\s*([A-Z]{4,5})\b",
+# Yahoo Finance exchange suffix mapping (US, OTC, CA, IT, GR, SE, FR)
+EXCHANGE_SUFFIX = {
+    # US / OTC
+    "NASDAQ": "",
+    "NYSE": "",
+    "NYSEAMERICAN": "",
+    "AMEX": "",
+    "OTCQX": "",
+    "OTCQB": "",
+    "OTCID": "",
+    "OTC": "",
+    "PINKSHEETS": "",
+    "PINK": "",
+    # Canada
+    "TSX": ".TO",
+    "TSE": ".TO",
+    "TSXV": ".V",
+    "CVE": ".V",
+    "CSE": ".CN",
+    # Italy (Borsa Italiana / Milan)
+    "BIT": ".MI",
+    "MIL": ".MI",
+    "XMIL": ".MI",
+    "EGM": ".MI",
+    # Greece (Athens Stock Exchange / ATHEX)
+    "ATH": ".AT",
+    "ATHEX": ".AT",
+    "XATH": ".AT",
+    # Sweden (Nasdaq Stockholm / First North)
+    "STO": ".ST",
+    "OMX": ".ST",
+    "XSTO": ".ST",
+    "NGM": ".ST",
+    "FNSE": ".ST",
+    "FIRST NORTH": ".ST",
+    # France
+    "EPA": ".PA",
+    "PAR": ".PA",
+    "XPAR": ".PA",
+}
+
+EXCHANGE_COUNTRY = {
+    "BIT": "IT", "MIL": "IT", "XMIL": "IT", "EGM": "IT",
+    "ATH": "GR", "ATHEX": "GR", "XATH": "GR",
+    "STO": "SE", "OMX": "SE", "XSTO": "SE", "NGM": "SE", "FNSE": "SE", "FIRST NORTH": "SE",
+    "EPA": "FR", "PAR": "FR", "XPAR": "FR",
+    "TSX": "CA", "TSE": "CA", "TSXV": "CA", "CVE": "CA", "CSE": "CA",
+}
+
+FX_TO_USD = {
+    "USD": 1.0,
+    "EUR": 1.08,
+    "CAD": 0.72,
+    "GBP": 1.27,
+    "SEK": 0.095,
+}
+
+# Matches inline exchange tickers like (NASDAQ: ABCD), (OTC: AABVF), (BIT: ENEL), (STO: EVO), (ATH: OPAP)
+# OR leading OTC headlines like "LVWRQ - LiveWire Group..."
+EXCH_KEYS = "|".join(sorted((re.escape(k) for k in EXCHANGE_SUFFIX), key=len, reverse=True))
+TICKER_RE = re.compile(
+    rf"(?:\b({EXCH_KEYS})\s*[:\-]\s*([A-Z0-9.\-]{{1,8}})\b)"
+    r"|(?:^([A-Z]{4,5})\s*[-–|]\s+)",
     re.I,
 )
 
@@ -106,22 +167,48 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     return db
 
 
-def fetch_article_body(url: str) -> str | None:
+def translate_to_english(text: str, lang: str = "auto") -> str:
+    if not text or lang == "en":
+        return text
+    try:
+        return GoogleTranslator(source="auto", target="en").translate(text[:4500]) or text
+    except Exception as exc:
+        print(f"[warn] translation failed: {exc}")
+        return text
+
+
+def fetch_article_body_en(url: str, lang: str = "auto") -> str | None:
     try:
         downloaded = trafilatura.fetch_url(url)
         if not downloaded:
             return None
-        text = trafilatura.extract(downloaded) or ""
-        return text[:4500] if text else None
+        raw_text = trafilatura.extract(downloaded) or ""
+        if not raw_text:
+            return None
+        return translate_to_english(raw_text[:4500], lang)
     except Exception:
         return None
 
 
-def extract_otc_ticker(text: str) -> str | None:
+def extract_ticker_info(text: str, fallback_country: str = "US") -> tuple[str | None, str | None, str]:
+    """Return (display_ticker, yf_symbol, country)."""
     if not text:
-        return None
-    m = OTC_TICKER_RE.search(text)
-    return m.group(1).upper() if m else None
+        return None, None, fallback_country
+    m = TICKER_RE.search(text.strip())
+    if not m:
+        return None, None, fallback_country
+
+    exch, sym, lead_otc = m.group(1), m.group(2), m.group(3)
+    if lead_otc:
+        t = lead_otc.upper()
+        return t, t, fallback_country
+
+    exch_u = exch.upper()
+    sym_u = sym.upper().replace(".", "-") if "." in sym and exch_u in {"BIT", "STO", "ATH"} else sym.upper()
+    suffix = EXCHANGE_SUFFIX.get(exch_u, "")
+    yf_symbol = f"{sym_u}{suffix}"
+    country = EXCHANGE_COUNTRY.get(exch_u, fallback_country)
+    return yf_symbol, yf_symbol, country
 
 
 def lookup_quote_snapshot(
@@ -151,15 +238,17 @@ def lookup_quote_snapshot(
 
     try:
         info = yf.Ticker(yf_symbol).info or {}
+        currency = (info.get("currency") or "USD").upper()
+        rate = FX_TO_USD.get(currency, 1.0)
         company_name = info.get("shortName") or info.get("longName")
 
         raw_cap = info.get("marketCap")
         if raw_cap:
-            cap_usd = float(raw_cap)
+            cap_usd = float(raw_cap) * rate
 
         raw_price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
         if raw_price is not None:
-            price_usd = float(raw_price)
+            price_usd = float(raw_price) * rate
 
         raw_vol = info.get("volume") or info.get("regularMarketVolume")
         if raw_vol is not None:
@@ -191,8 +280,7 @@ def lookup_quote_snapshot(
     return company_name, cap_usd, price_usd, volume, shares_float
 
 
-def fetch_otc_backend(limit: int = 40) -> list[dict]:
-    """Primary: direct OTC Markets backend JSON."""
+def fetch_otc_backend(limit: int = 50) -> list[dict]:
     url = f"https://backend.otcmarkets.com/otcapi/company/dns/news?page=1&pageSize={limit}"
     req = Request(url, headers={**HTTP_HEADERS, "Referer": "https://www.otcmarkets.com/"})
     items: list[dict] = []
@@ -241,7 +329,7 @@ def fetch_otc_backend(limit: int = 40) -> list[dict]:
     return items
 
 
-def fetch_rss(url: str, source_name: str, limit: int = 30) -> list[dict]:
+def fetch_rss(url: str, source_name: str, country: str = "US", lang: str = "auto", limit: int = 100) -> list[dict]:
     items: list[dict] = []
     req = Request(url, headers=HTTP_HEADERS)
     try:
@@ -268,12 +356,15 @@ def fetch_rss(url: str, source_name: str, limit: int = 30) -> list[dict]:
         except Exception:
             published_at = utc_now_iso()
 
-        ticker = extract_otc_ticker(title) or extract_otc_ticker(desc)
+        ticker, _, detected_country = extract_ticker_info(title, country)
+        if not ticker:
+            ticker, _, detected_country = extract_ticker_info(desc, country)
+
         items.append(
             {
                 "id": hashlib.sha256(link.encode("utf-8")).hexdigest()[:16],
-                "country": "US",
-                "language": "en",
+                "country": detected_country,
+                "language": lang,
                 "source": source_name,
                 "title": title,
                 "url": link,
@@ -288,19 +379,37 @@ def fetch_rss(url: str, source_name: str, limit: int = 30) -> list[dict]:
 
 def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
     inserted = 0
+    seen_urls: set[str] = set()
+
     for item in items:
+        if item["url"] in seen_urls:
+            continue
+        seen_urls.add(item["url"])
+
         if db.execute("SELECT 1 FROM articles WHERE url = ?", (item["url"],)).fetchone():
             continue
 
-        body = fetch_article_body(item["url"])
-        ticker = item.get("ticker") or extract_otc_ticker(item["title"]) or extract_otc_ticker(body or "")
+        raw_body = fetch_article_body_en(item["url"], "en")  # extract raw first for regex
+        country = item["country"]
 
-        # Strictly require a ticker so every row in the terminal has quote potential
+        ticker = item.get("ticker")
+        yf_symbol = ticker
         if not ticker:
+            ticker, yf_symbol, country = extract_ticker_info(item["title"], country)
+        if not ticker and raw_body:
+            ticker, yf_symbol, country = extract_ticker_info(raw_body[:2000], country)
+
+        # Keep only ticker-verified items so the table has real quotes & market caps
+        if not ticker or not yf_symbol:
             continue
 
-        company_name, cap_usd, price_usd, volume, shares_float = lookup_quote_snapshot(db, ticker)
+        company_name, cap_usd, price_usd, volume, shares_float = lookup_quote_snapshot(db, yf_symbol)
         company_name = item.get("company_name") or company_name
+
+        # Translate non-English titles/bodies to English
+        lang = item["language"]
+        title_en = translate_to_english(item["title"], lang)
+        body_en = translate_to_english(raw_body, lang) if raw_body else None
 
         cur = db.execute(
             """
@@ -312,12 +421,12 @@ def store_and_enrich(db: sqlite3.Connection, items: list[dict]) -> int:
             """,
             (
                 item["id"],
-                item["country"],
-                item["language"],
+                country,
+                lang,
                 item["source"],
                 item["title"],
-                item["title"],
-                body,
+                title_en,
+                body_en,
                 item["url"],
                 item["published_at_utc"],
                 item["fetched_at_utc"],
@@ -379,18 +488,30 @@ def export_feed_json(db: sqlite3.Connection, out_path: Path, limit: int = 300) -
 
 if __name__ == "__main__":
     db = init_db(DB_PATH)
-    items = fetch_otc_backend(limit=40)
+    items: list[dict] = []
 
-    # Backup: direct OTC-tagged wire RSS feeds (no Google redirect URLs)
-    if not items:
-        gn_url = (
-            "https://www.globenewswire.com/RssFeed/orgclass/1/"
-            "feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies"
-        )
-        items.extend(fetch_rss(gn_url, "GlobeNewswire", limit=40))
-        nf_url = "https://www.newsfilecorp.com/rss/feed"
-        items.extend(fetch_rss(nf_url, "Newsfile", limit=40))
+    # 1) Direct OTC Markets backend (when reachable)
+    items.extend(fetch_otc_backend(limit=50))
+
+    # 2) Free high-volume direct wire RSS feeds (GlobeNewswire + Newsfile)
+    gn_public = (
+        "https://www.globenewswire.com/RssFeed/orgclass/1/"
+        "feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies"
+    )
+    items.extend(fetch_rss(gn_public, "GlobeNewswire", country="US", lang="auto", limit=100))
+    items.extend(fetch_rss("https://www.newsfilecorp.com/rss/feed", "Newsfile", country="US", lang="auto", limit=100))
+
+    # 3) Targeted EU feeds (Italy, Greece, Sweden) via Google News RSS
+    eu_queries = [
+        ("IT", "it", "it", "IT", "IT:it", '(BIT: OR MIL: OR EGM:) (risultati OR acquisizione OR bilancio OR dividendo)'),
+        ("GR", "el", "el", "GR", "GR:el", '(ATHEX: OR ATH:) (αποτελέσματα OR ανακοίνωση OR εξαγορά)'),
+        ("SE", "sv", "sv", "SE", "SE:sv", '(STO: OR "First North" OR NGM:) (rapport OR förvärv OR emission OR avtal)'),
+    ]
+    for country, lang, hl, gl, ceid, q in eu_queries:
+        rss_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl={hl}&gl={gl}&ceid={ceid}"
+        items.extend(fetch_rss(rss_url, f"{country} Wire", country=country, lang=lang, limit=40))
+        time.sleep(2.5)
 
     new_count = store_and_enrich(db, items)
     export_feed_json(db, FEED_PATH)
-    print(f"Fetched: {len(items)} | New ticker-verified OTC inserted: {new_count} | Exported to {FEED_PATH}")
+    print(f"Fetched: {len(items)} | New ticker-verified inserted: {new_count} | Exported to {FEED_PATH}")
